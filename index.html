@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP Project Tracker — Full Demo</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.47.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  :root{--navy:#1e3a8a;--navy2:#1e40af;--blue:#2563eb;--ink:#0f172a;--muted:#64748b;--faint:#94a3b8;--line:#e2e8f0;--bg:#f1f5f9;--surf:#f8fafc;--green:#16a34a;--greenbg:#f0fdf4;--amber:#d97706;--amberbg:#fffbeb;--red:#dc2626;--redbg:#fef2f2;--purple:#7c3aed;--orange:#d97706;--greenbg2:#ecfdf5;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;outline:none;width:100%;background:#fff;color:var(--ink);}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue);}
+  label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;}
+  .req{color:var(--red);}
+  .b{font-size:12px;padding:7px 13px;border-radius:6px;border:1px solid var(--line);background:#fff;color:#475569;font-weight:500;display:inline-flex;align-items:center;gap:5px;}
+  .b:hover{background:var(--surf);}
+  .bp{background:var(--navy2);color:#fff;border-color:var(--navy2);} .bp:hover{background:var(--navy);}
+  .bg{background:var(--green);color:#fff;border-color:var(--green);}
+  .br{background:var(--red);color:#fff;border-color:var(--red);}
+  .bo{background:var(--orange);color:#fff;border-color:var(--orange);}
+  .bs{padding:4px 9px;font-size:11px;}
+  .pill{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500;display:inline-block;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;}
+  .hidden{display:none!important;}
+  .ovl{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;z-index:100;padding:24px;overflow:auto;}
+  .modal{background:#fff;border-radius:12px;width:100%;max-width:520px;overflow:hidden;margin:auto;}
+  .nav-item{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:12px;color:#475569;text-decoration:none;border-left:3px solid transparent;cursor:pointer;position:relative;}
+  .nav-item:hover{background:var(--surf);}
+  .nav-item.active{color:var(--navy2);background:#eff6ff;border-left-color:var(--navy2);font-weight:500;}
+  .bdg{position:absolute;right:12px;color:#fff;font-size:9px;padding:0 6px;border-radius:10px;}
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  th{text-align:left;padding:9px 8px;color:var(--faint);font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);white-space:nowrap;}
+  td{padding:10px 8px;border-bottom:1px solid var(--surf);vertical-align:middle;}
+  .sec{font-size:11px;font-weight:500;color:var(--navy2);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:6px;margin:14px 0 8px;}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--navy2);display:inline-block;}
+  .empty{text-align:center;color:var(--faint);padding:26px;font-size:13px;}
+  .toast{position:fixed;top:16px;right:16px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:12px;z-index:200;opacity:0;transition:opacity .2s;}
+  .toast.on{opacity:1;}.toast.err{background:var(--red);}.toast.ok{background:var(--green);}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;}
+  .kpi-ic{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;}
+  .lane{border:1px solid var(--line);border-radius:8px;padding:12px 8px;text-align:center;background:#fff;}
+  .fld{margin-bottom:11px;}.r2{display:grid;grid-template-columns:1fr 1fr;gap:11px;}.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;}
+  .diff{display:flex;gap:8px;align-items:center;font-size:11px;padding:5px 0;border-bottom:1px solid var(--surf);}
+  .old{color:var(--red);text-decoration:line-through;}.new{color:var(--green);font-weight:500;}
+  .ph{flex:1;min-width:0;text-align:center;position:relative;}
+  .ph-dot{width:18px;height:18px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;position:relative;z-index:1;}
+  .ph-line{position:absolute;top:9px;left:50%;width:100%;height:2px;z-index:0;}
+  .ph-lbl{font-size:9px;line-height:1.1;}
+  .act{font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid;background:#fff;font-weight:500;display:inline-flex;align-items:center;gap:4px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN / SIGNUP -->
+<div id="login" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);">
+  <div class="card" style="padding:0;width:420px;overflow:hidden;">
+    <div style="background:var(--navy);padding:22px;text-align:center;">
+      <div style="color:#fff;font-size:16px;font-weight:600;"><i class="ti ti-settings" style="color:#93c5fd;"></i> SAP Project Tracker</div>
+      <div style="color:#93c5fd;font-size:11px;margin-top:3px;">PMI – Internal Automation</div>
+    </div>
+    <div style="display:flex;border-bottom:1px solid var(--line);">
+      <button id="tab-signin" onclick="authTab('signin')" style="flex:1;padding:12px;border:none;background:#fff;font-size:13px;font-weight:600;color:var(--navy2);border-bottom:2px solid var(--navy2);cursor:pointer;">Sign in</button>
+      <button id="tab-signup" onclick="authTab('signup')" style="flex:1;padding:12px;border:none;background:#fff;font-size:13px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer;">Sign up</button>
+    </div>
+    <div id="auth-body" style="padding:24px;"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden" style="display:flex;height:100vh;">
+  <aside style="width:210px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0;">
+    <div style="background:var(--navy);padding:14px 12px;display:flex;align-items:center;gap:8px;">
+      <i class="ti ti-settings" style="color:#93c5fd;font-size:16px;"></i>
+      <div><div style="color:#fff;font-size:12px;font-weight:600;">SAP Project Tracker</div><div style="color:#93c5fd;font-size:10px;">PMI – Internal Automation</div></div>
+    </div>
+    <div id="menu" style="padding:10px 0;flex:1;"></div>
+    <div style="border-top:1px solid var(--line);padding:10px 14px;">
+      <div style="font-size:11px;color:#475569;"><span id="side-name" style="font-weight:500;"></span></div>
+      <div id="side-type" style="font-size:10px;color:var(--faint);"></div>
+      <div style="display:flex;gap:10px;margin-top:6px;">
+        <button onclick="go('settings')" style="font-size:11px;color:var(--navy2);background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;gap:4px;"><i class="ti ti-settings" style="font-size:12px;"></i>Settings</button>
+        <button onclick="logout()" style="font-size:11px;color:var(--red);background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;gap:4px;"><i class="ti ti-logout" style="font-size:12px;"></i>Sign out</button>
+      </div>
+    </div>
+  </aside>
+  <main style="flex:1;overflow:auto;padding:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div id="ptitle"></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div id="user-chip" style="display:flex;align-items:center;gap:8px;font-size:12px;color:#475569;background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:4px 12px;"></div>
+      </div>
+    </div>
+    <div id="content"></div>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+const TODAY=new Date('2026-06-24');
+const TYPES=['SAP Delivery Lead','PMO','Project Manager','TDL'];
+const TOWERS=['PP','SD','FIN','MM','ABAP','E-Invoice','ADMS'];
+const CTYPES=['T&M','Fixed Price','Time & Material','ADMS'];
+const KINDS=['Opportunity','Active Project'];
+const OPP_STATUS=['Pipeline','SoW submitted','SoW approved'];
+const PROJ_STATUS=['Pipeline','SoW submitted','SoW approved','In Progress','Active','Completed','Deferred','On hold','Cancelled','Archived'];
+const PSC={'Pipeline':['#eef2ff','#6366f1'],'SoW submitted':['#fffbeb','#d97706'],'SoW approved':['#e1f5ee','#0d9488'],'In Progress':['#eff6ff','#2563eb'],'Active':['#eff6ff','#2563eb'],'Completed':['#f0fdf4','#16a34a'],'Deferred':['#f1f5f9','#94a3b8'],'On hold':['#fffbeb','#d97706'],'Cancelled':['#fef2f2','#dc2626'],'Archived':['#f1f5f9','#64748b']};
+const PHASES=['Workshop planning','Requirement gathering','Build','FUT','SIT','UAT','Cutover','Go-live','Hypercare'];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const FL={name:'Name',client_name:'Client',status:'Status',tower:'Tower',pm:'PM',contract_value:'TCV',currency:'Currency',go_live:'Go-Live',start:'Start Date',end:'End Date'};
+const WORKING_STATUSES=['In Progress','Active'];
+
+const S={
+  meId:1,
+  resources:[
+  ],
+  projects:[
+    {id:101,kind:'Active Project',code:'PRJ-001',name:'SM Retail Go-Live',client_name:'Swedish Match Retail',status:'In Progress',tower:'SD',ctype:'T&M',pmId:1,pm:'Rathin Ghoshal',pmipm:'Rathin Ghoshal',ibmpm:'Rathin Ghoshal',pmi:'rathin@pmi.com',ibm:'rathin@ibm.com',contract_value:250000,currency:'CHF',wbs:'C.26B6S.046',start:'2025-10-01',end:'2026-06-30',go_live:'2026-05-01',phase:'UAT',sowFile:'SM_Retail_SOW.pdf',
+      forecastRevenue:[{month:'Jan',year:2026,ref:'5701710685',amt:42000},{month:'Feb',year:2026,ref:'5701710685',amt:42000},{month:'Mar',year:2026,ref:'5701710685',amt:42000},{month:'Apr',year:2026,ref:'5701710685',amt:42000}],
+      forecastCost:[{month:'Jan',year:2026,ref:'Labour',amt:28000},{month:'Feb',year:2026,ref:'Labour',amt:28000},{month:'Mar',year:2026,ref:'Labour',amt:28000}],
+      actualRevenue:[{month:'Jan',year:2026,ref:'5701710685',amt:42000},{month:'Feb',year:2026,ref:'5701710685',amt:38000},{month:'Mar',year:2026,ref:'5701710685',amt:45000},{month:'Apr',year:2026,ref:'5701710685',amt:40000}],
+      actualCost:[{month:'Jan',year:2026,ref:'Labour',amt:28000},{month:'Feb',year:2026,ref:'Labour',amt:26000},{month:'Mar',year:2026,ref:'Labour + Travel',amt:31000}]},
+    {id:102,kind:'Active Project',code:'PRJ-002',name:'SMNE Unity Phase 2',client_name:'Swedish Match NE',status:'In Progress',tower:'PP',ctype:'Fixed Price',pmId:1,pm:'Rathin Ghoshal',pmipm:'Rathin Ghoshal',ibmpm:'Rathin Ghoshal',pmi:'rathin@pmi.com',ibm:'rathin@ibm.com',contract_value:774000,currency:'CHF',wbs:'C.26B6S.090',start:'2025-09-01',end:'2027-03-31',go_live:'2027-01-01',phase:'Build',sowFile:'SMNE_Unity_P2_SOW.pdf',
+      forecastRevenue:[{month:'Jan',year:2026,ref:'5701710700',amt:150000},{month:'Feb',year:2026,ref:'5701710700',amt:170000},{month:'Mar',year:2026,ref:'5701710700',amt:200000}],
+      forecastCost:[{month:'Jan',year:2026,ref:'Labour',amt:100000},{month:'Feb',year:2026,ref:'Labour',amt:120000},{month:'Mar',year:2026,ref:'Labour + Infra',amt:140000}],
+      actualRevenue:[{month:'Jan',year:2026,ref:'5701710700',amt:126136},{month:'Feb',year:2026,ref:'5701710700',amt:163717},{month:'Mar',year:2026,ref:'5701710700',amt:193212}],
+      actualCost:[{month:'Jan',year:2026,ref:'Labour',amt:95000},{month:'Feb',year:2026,ref:'Labour',amt:120000},{month:'Mar',year:2026,ref:'Labour + Infra',amt:140000}]},
+    {id:103,kind:'Active Project',code:'PRJ-004',name:'FICO S/4HANA',client_name:'Acme Corp',status:'Completed',tower:'FIN',ctype:'T&M',pmId:2,pm:'Priya Sharma',pmipm:'Priya Sharma',ibmpm:'Priya Sharma',pmi:'priya@pmi.com',ibm:'priya@ibm.com',contract_value:120000,currency:'EUR',wbs:'C.26B6S.055',start:'2025-08-01',end:'2026-03-31',go_live:'2026-03-31',phase:'Hypercare',sowFile:'FICO_S4_SOW.pdf',
+      forecastRevenue:[{month:'Jan',year:2026,ref:'5701710690',amt:60000},{month:'Feb',year:2026,ref:'5701710690',amt:60000}],
+      forecastCost:[{month:'Jan',year:2026,ref:'Labour',amt:50000},{month:'Feb',year:2026,ref:'Labour',amt:50000}],
+      actualRevenue:[{month:'Jan',year:2026,ref:'5701710690',amt:60000},{month:'Feb',year:2026,ref:'5701710690',amt:55000}],
+      actualCost:[{month:'Jan',year:2026,ref:'Labour',amt:50000},{month:'Feb',year:2026,ref:'Labour',amt:48000}]},
+    {id:104,kind:'Opportunity',code:'OPP-005',name:'Brazil Tax Reform',client_name:'PMI Brazil',status:'Pipeline',tower:'E-Invoice',ctype:'Time & Material',pmId:4,pm:'Maria Lindqvist',pmipm:'Maria Lindqvist',ibmpm:'Maria Lindqvist',pmi:'maria@pmi.com',ibm:'maria@ibm.com',contract_value:15000,currency:'CHF',wbs:'',start:'2026-07-15',end:'2026-09-30',go_live:'2026-08-21',phase:null,sowFile:null,forecastRevenue:[],forecastCost:[],actualRevenue:[],actualCost:[]},
+    {id:105,kind:'Opportunity',code:'OPP-001',name:'SMNE Unity Carve-out',client_name:'Swedish Match NE',status:'SoW approved',tower:'PP',ctype:'Fixed Price',pmId:1,pm:'Rathin Ghoshal',pmipm:'Rathin Ghoshal',ibmpm:'Rathin Ghoshal',pmi:'rathin@pmi.com',ibm:'rathin@ibm.com',contract_value:774000,currency:'CHF',wbs:'',start:'2026-06-20',end:'2026-12-01',go_live:'',phase:null,sowFile:'Unity_Carveout_SOW.pdf',forecastRevenue:[],forecastCost:[],actualRevenue:[],actualCost:[]},
+    {id:106,kind:'Opportunity',code:'OPP-002',name:'FI/CO Migration',client_name:'Acme Corp',status:'SoW submitted',tower:'FIN',ctype:'T&M',pmId:2,pm:'Priya Sharma',pmipm:'Priya Sharma',ibmpm:'Priya Sharma',pmi:'priya@pmi.com',ibm:'priya@ibm.com',contract_value:900000,currency:'EUR',wbs:'',start:'2026-06-18',end:'2026-09-30',go_live:'',phase:null,sowFile:null,forecastRevenue:[],forecastCost:[],actualRevenue:[],actualCost:[]},
+    {id:107,kind:'Opportunity',code:'OPP-003',name:'Procurement Automation',client_name:'PMI Global',status:'SoW submitted',tower:'MM',ctype:'T&M',pmId:4,pm:'Maria Lindqvist',pmipm:'Maria Lindqvist',ibmpm:'Maria Lindqvist',pmi:'maria@pmi.com',ibm:'maria@ibm.com',contract_value:500000,currency:'USD',wbs:'',start:'2026-08-01',end:'2026-12-15',go_live:'',phase:null,sowFile:null,forecastRevenue:[],forecastCost:[],actualRevenue:[],actualCost:[]},
+    {id:108,kind:'Opportunity',code:'OPP-004',name:'Plant Maintenance Rollout',client_name:'Nordic Industries',status:'Pipeline',tower:'PP',ctype:'Fixed Price',pmId:1,pm:'Rathin Ghoshal',pmipm:'Rathin Ghoshal',ibmpm:'Rathin Ghoshal',pmi:'rathin@pmi.com',ibm:'rathin@ibm.com',contract_value:320000,currency:'EUR',wbs:'',start:'2026-09-01',end:'2027-01-20',go_live:'',phase:null,sowFile:null,forecastRevenue:[],forecastCost:[],actualRevenue:[],actualCost:[]},
+  ],
+  approvals:[],
+  delegateId:null,
+  alloc:[],
+  nid:{r:6,o:5,p:109,a:1,al:1},
+  creds:{},
+};
+let page='dashboard';
+
+function me(){return S.resources.find(r=>r.id===S.meId);}
+function approverId(){return S.delegateId||S.resources.find(r=>r.type==='SAP Delivery Lead')?.id;}
+function isApprover(){return me().id===approverId();}
+function myType(){return me().type;}
+
+// Capabilities per role.
+// SAP Delivery Lead: full edit + approvals + delegation.
+// PMO: view-only everywhere. Sees every tab but edits nothing and cannot onboard.
+// Project Manager: full edit (create entries, inline status/phase, financials, request edits).
+// TDL: onboard resources + view Resource Allocation only. No project create/edit.
+const PERMS={
+  // manageResources = onboard + deboard. Per latest requirement, TDL only.
+  'SAP Delivery Lead':['viewProjects','viewResources','viewFinance','viewAllocation','createProject','editProject','editFinance','approve','delegate'],
+  'PMO':['viewProjects','viewResources','viewFinance','viewAllocation'],
+  'Project Manager':['viewProjects','viewResources','viewFinance','createProject','editProject','editFinance'],
+  'TDL':['viewResources','viewAllocation','manageResources'],
+};
+function can(a){return (PERMS[myType()]||[]).includes(a);}
+
+function toast(m,k){const t=document.getElementById('toast');t.textContent=m;t.className='toast on'+(k?' '+k:'');setTimeout(()=>t.className='toast',2300);}
+function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fmt(n){return n?Number(n).toLocaleString():'0';}
+function daysBetween(a,b){return Math.floor((b-a)/86400000);}
+function startReached(o){return o.start&&new Date(o.start)<=TODAY;}
+// Eligible to auto-convert: an opportunity whose start date is on/past AND SoW approved.
+// Convert as soon as SoW is approved — start date does NOT gate conversion.
+function eligible(o){return o.kind==='Opportunity'&&o.status==='SoW approved';}
+// At risk: start date on/past but SoW NOT approved -> red flag, 15-day archive countdown.
+function atRisk(o){return o.kind==='Opportunity'&&o.status!=='SoW approved'&&o.status!=='Archived'&&startReached(o);}
+function daysToArchive(o){if(!atRisk(o))return null;const left=15-daysBetween(new Date(o.start),TODAY);return left;}
+function shouldArchive(o){const d=daysToArchive(o);return d!==null&&d<=0;}
+function overdue(d){return d&&new Date(d)<TODAY;}
+// Financials are four buckets: forecastRevenue, forecastCost, actualRevenue, actualCost.
+// Back-compat: migrate any legacy revenue/cost arrays into the actual buckets once.
+function finBuckets(p){
+  if(!p.forecastRevenue){
+    p.forecastRevenue=[];p.forecastCost=[];
+    p.actualRevenue=p.revenue||[];p.actualCost=p.cost||[];
+    delete p.revenue;delete p.cost;
+  }
+  return p;
+}
+function bucketArr(p,scope,kind){finBuckets(p);return p[scope+(kind==='revenue'?'Revenue':'Cost')];}
+function bucketSum(p,scope,kind){return bucketArr(p,scope,kind).reduce((s,r)=>s+Number(r.amt),0);}
+// Dashboard uses actuals for revenue/cost masters; forecast feeds forecast-vs-actual.
+function projRev(p){return bucketSum(p,'actual','revenue');}
+function projCost(p){return bucketSum(p,'actual','cost');}
+function projGP(p){return projRev(p)-projCost(p);}
+function projForecastRev(p){return bucketSum(p,'forecast','revenue');}
+function projForecastCost(p){return bucketSum(p,'forecast','cost');}
+// Months between start and end (inclusive) as {label, year} for the dropdown.
+function monthWindow(p){
+  if(!p.start||!p.end)return [];
+  const s=new Date(p.start),e=new Date(p.end);const out=[];
+  let y=s.getFullYear(),m=s.getMonth();
+  const ey=e.getFullYear(),em=e.getMonth();
+  let guard=0;
+  while((y<ey||(y===ey&&m<=em))&&guard<240){out.push({label:MONTHS[m],year:y});m++;if(m>11){m=0;y++;}guard++;}
+  return out;
+}
+
+/* ===== Resource allocation model =====
+   Each alloc line: {id, rid, pid, month, year, mandays, sprofile, rate}.
+   Engagement type is DERIVED from the mapped project's kind:
+   Active Project -> "active engagement"; Opportunity -> "forecasted engagement".
+   When an opportunity converts to an active project, its lines become active
+   automatically (because the type is derived, not stored). */
+const MAX_MD=30; // max mandays per resource per month (across all engagements)
+function allocProject(a){return S.projects.find(p=>p.id===a.pid);}
+function allocIsActive(a){const p=allocProject(a);return p&&p.kind==='Active Project';}
+function monthKey(month,year){return month+' '+year;}
+// ACTIVE mandays for a resource in a month (for the active/forecast display split).
+function activeMandays(rid,month,year,exceptId){
+  return S.alloc.filter(a=>a.rid===rid&&a.month===month&&a.year===year&&allocIsActive(a)&&a.id!==exceptId)
+    .reduce((s,a)=>s+Number(a.mandays||0),0);
+}
+function forecastMandays(rid,month,year,exceptId){
+  return S.alloc.filter(a=>a.rid===rid&&a.month===month&&a.year===year&&!allocIsActive(a)&&a.id!==exceptId)
+    .reduce((s,a)=>s+Number(a.mandays||0),0);
+}
+// TOTAL booked mandays (active + forecast) for a resource in a month — this drives the 30-md cap.
+function bookedMandays(rid,month,year,exceptId){
+  return S.alloc.filter(a=>a.rid===rid&&a.month===month&&a.year===year&&a.id!==exceptId)
+    .reduce((s,a)=>s+Number(a.mandays||0),0);
+}
+// Free capacity in a month against the total cap (excluding a line being edited).
+function freeMandays(rid,month,year,exceptId){return Math.max(0,MAX_MD-bookedMandays(rid,month,year,exceptId));}
+// Months where total booking exceeds the cap.
+function overbookedMonths(rid){
+  const set={};
+  S.alloc.filter(a=>a.rid===rid).forEach(a=>{const k=monthKey(a.month,a.year);set[k]=(set[k]||0)+Number(a.mandays||0);});
+  return Object.entries(set).filter(([k,v])=>v>MAX_MD).map(([k,v])=>({key:k,md:v}));
+}
+
+const DEFAULT_PW='Welcome@123';
+const LS_KEY='sapTracker'; // stable key — never version-bump this again
+const LS_LEGACY=['sapTracker_v7','sapTracker_v6','sapTracker_v5','sapTracker_v4','sapTracker_v3','sapTracker_v2','sapTracker_v1'];
+// Persistence: store resources (accounts) + passwords + session in localStorage when available.
+function storageOK(){try{const k='__t';localStorage.setItem(k,'1');localStorage.removeItem(k);return true;}catch(e){return false;}}
+const HAS_LS=storageOK();
+function persist(){if(!HAS_LS)return;try{localStorage.setItem(LS_KEY,JSON.stringify({resources:S.resources,projects:S.projects,alloc:S.alloc,approvals:S.approvals,delegateId:S.delegateId,creds:S.creds,sessionEmail:me()?me().ibmEmail:null,nid:S.nid}));}catch(e){}}
+// Read the stable key; if empty, fall back to the newest legacy key that has data (one-time migration).
+function readStore(){
+  let raw=localStorage.getItem(LS_KEY);
+  if(!raw){for(const k of LS_LEGACY){const v=localStorage.getItem(k);if(v){raw=v;break;}}}
+  return raw;
+}
+function restore(){
+  if(!HAS_LS)return false;
+  try{
+    const raw=readStore();if(!raw)return false;
+    const d=JSON.parse(raw);
+    if(d.resources&&d.resources.length){S.resources=d.resources;}
+    if(Array.isArray(d.projects))S.projects=d.projects;
+    if(Array.isArray(d.alloc))S.alloc=d.alloc;
+    if(Array.isArray(d.approvals))S.approvals=d.approvals;
+    if('delegateId' in d)S.delegateId=d.delegateId;
+    if(d.creds)S.creds=d.creds;
+    if(d.nid)S.nid=d.nid;
+    persist(); // write forward into the stable key so legacy data is migrated once
+    if(d.sessionEmail){const u=S.resources.find(r=>r.ibmEmail===d.sessionEmail);if(u){S.meId=u.id;return true;}}
+  }catch(e){}
+  return false;
+}
+// Seed default credentials for the demo accounts (all use the default password).
+function seedCreds(){S.creds=S.creds||{};S.resources.forEach(r=>{if(r.ibmEmail&&!(r.ibmEmail in S.creds))S.creds[r.ibmEmail]={pw:DEFAULT_PW,mustChange:false};});}
+
+let authView='signin';
+function authTab(v){authView=v;document.getElementById('tab-signin').style.cssText=tabCss(v==='signin');document.getElementById('tab-signup').style.cssText=tabCss(v==='signup');renderAuth();}
+function tabCss(on){return `flex:1;padding:12px;border:none;background:#fff;font-size:13px;font-weight:${on?'600':'500'};color:${on?'var(--navy2)':'var(--muted)'};border-bottom:2px solid ${on?'var(--navy2)':'transparent'};cursor:pointer;`;}
+let signupSkills=[];
+function renderAuth(){
+  const b=document.getElementById('auth-body');
+  if(authView==='signin'){
+    b.innerHTML=`
+      <div class="fld"><label>IBM Email</label><input id="li-email" placeholder="you@ibm.com" autocomplete="username"></div>
+      <div class="fld"><label>Password</label><input id="li-pw" type="password" placeholder="Password" autocomplete="current-password"></div>
+      <button class="b bp" style="width:100%;justify-content:center;margin-top:6px;" onclick="doSignin()">Sign in</button>
+      <div style="margin-top:14px;padding:10px 12px;background:var(--surf);border-radius:6px;font-size:11px;color:var(--muted);line-height:1.6;">
+        ${S.resources.length?`Sign in with your IBM email. Changing your password in Settings is optional — the default (<b>${DEFAULT_PW}</b>) stays until you do.`:`No accounts yet. Use the <b>Sign up</b> tab to create a user with any role. Default password is <b>${DEFAULT_PW}</b>.`}
+      </div>`;
+  }else{
+    signupSkills=[];
+    b.innerHTML=`
+      <div class="r2"><div class="fld"><label>Employee ID <span class="req">*</span></label><input id="su-eid" placeholder="EMP1010"></div><div class="fld"><label>Full Name <span class="req">*</span></label><input id="su-name" placeholder="Your name"></div></div>
+      <div class="r2"><div class="fld"><label>IBM Email <span class="req">*</span> <span style="color:var(--faint);font-weight:400;">(login)</span></label><input id="su-ibm" placeholder="you@ibm.com"></div><div class="fld"><label>PMI Email</label><input id="su-pmi" placeholder="you@pmi.com"></div></div>
+      <div class="fld"><label>Role <span class="req">*</span></label><select id="su-type">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select><div style="font-size:10px;color:var(--faint);margin-top:3px;">Pick the role this account should have. Note: only TDL can manage resources.</div></div>
+      <div class="r2"><div class="fld"><label>Band</label><select id="su-band">${['Band 6','Band 7','Band 8','Band 9','Band 10'].map(x=>`<option>${x}</option>`).join('')}</select></div><div class="fld"><label>S-Profile</label><input id="su-sp" placeholder="P2"></div></div>
+      <div class="r2"><div class="fld"><label>Tower</label><select id="su-tower">${TOWERS.map(t=>`<option>${t}</option>`).join('')}</select></div><div class="fld"><label>Area</label><select id="su-area">${['North','South','East','West','Central'].map(a=>`<option>${a}</option>`).join('')}</select></div></div>
+      <div class="r2"><div class="fld"><label>Location</label><input id="su-loc" placeholder="City"></div><div class="fld"><label>Rate/day</label><input id="su-rate" type="number" placeholder="0"></div></div>
+      <div class="fld"><label>Password <span class="req">*</span></label><input id="su-pw" type="password" placeholder="Choose a password" value="${DEFAULT_PW}"><div style="font-size:10px;color:var(--faint);margin-top:3px;">Pre-filled with the default; change it here or later in Settings.</div></div>
+      <div class="fld"><label>Skills</label><div style="display:flex;flex-wrap:wrap;gap:5px;">${SKILLS.map(s=>`<span onclick="tglSignupSkill(this)" data-s="${s}" style="font-size:11px;padding:4px 10px;border:1px solid var(--line);border-radius:14px;cursor:pointer;color:var(--muted);">${s}</span>`).join('')}</div></div>
+      <button class="b bp" style="width:100%;justify-content:center;margin-top:6px;" onclick="doSignup()">Create account & sign in</button>`;
+  }
+  const body=document.getElementById('auth-body');
+  body.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();authView==='signin'?doSignin():doSignup();}};
+}
+function tglSignupSkill(el){const s=el.dataset.s;if(signupSkills.includes(s)){signupSkills=signupSkills.filter(x=>x!==s);el.style.background='';el.style.color='var(--muted)';el.style.borderColor='var(--line)';}else{signupSkills.push(s);el.style.background='#eff6ff';el.style.color='var(--navy2)';el.style.borderColor='var(--blue)';}}
+function doSignin(){
+  const email=(document.getElementById('li-email').value||'').trim().toLowerCase();
+  const pw=document.getElementById('li-pw').value||'';
+  const matches=S.resources.filter(r=>r.ibmEmail&&r.ibmEmail.toLowerCase()===email);
+  const active=matches.find(r=>r.status!=='Deboarded');
+  if(!active){
+    // Only a deboarded record (or none) exists for this email.
+    if(matches.length){toast('This account was deboarded. Use Sign up to re-onboard with the same email.',1);authTab('signup');}
+    else toast('Invalid email or password',1);
+    return;
+  }
+  const u=active;
+  if(!S.creds[u.ibmEmail]||S.creds[u.ibmEmail].pw!==pw){toast('Invalid email or password',1);return;}
+  S.meId=u.id;enterApp();
+  if(S.creds[u.ibmEmail].mustChange)toast('Welcome — consider changing your password in Settings');
+}
+function doSignup(){
+  const g=id=>(document.getElementById(id).value||'').trim();
+  if(!g('su-eid')||!g('su-name')||!g('su-ibm')||!g('su-pw')){toast('Fill required fields (IBM email is your login)',1);return;}
+  const email=g('su-ibm').toLowerCase();
+  if(activeResources().some(r=>r.ibmEmail&&r.ibmEmail.toLowerCase()===email)){toast('An active account with this IBM email exists',1);return;}
+  if(activeResources().some(r=>r.eid===g('su-eid'))){toast('An active resource with this Employee ID exists',1);return;}
+  const type=g('su-type'); // role is exactly what the user selected
+  const rec={id:S.nid.r++,eid:g('su-eid'),name:g('su-name'),pmiEmail:g('su-pmi'),ibmEmail:g('su-ibm'),type,band:g('su-band'),sprofile:g('su-sp'),tower:g('su-tower'),area:g('su-area'),location:g('su-loc'),rate:Number(g('su-rate'))||0,skills:[...signupSkills],status:'Active'};
+  S.resources.push(rec);
+  S.creds[rec.ibmEmail]={pw:g('su-pw'),mustChange:false};
+  S.meId=rec.id;enterApp();toast('Account created as '+type+' — signed in','ok');
+}
+function enterApp(){document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');persist();afterLogin();}
+function logout(){persist();S.meId=null;document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');authTab('signin');if(HAS_LS){try{const raw=localStorage.getItem(LS_KEY);if(raw){const d=JSON.parse(raw);d.sessionEmail=null;localStorage.setItem(LS_KEY,JSON.stringify(d));}}catch(e){}}}
+function afterLogin(){
+  const m=me();document.getElementById('side-name').textContent=m.name;document.getElementById('side-type').textContent=m.type;
+  document.getElementById('user-chip').innerHTML=`<i class="ti ti-user-circle" style="color:${roleColor(m.type)};"></i> ${esc(m.name)} · <span style="color:${roleColor(m.type)};font-weight:500;">${m.type}</span>`;
+  buildMenu();if(!menuPages().map(p=>p.id).includes(page))page=menuPages()[0].id;render();persist();
+}
+
+function menuPages(){
+  const all=[
+    {id:'dashboard',ic:'layout-dashboard',lb:'Dashboard',need:'viewProjects'},
+    {id:'projects',ic:'folder',lb:'Projects',need:'viewProjects'},
+    {id:'resources',ic:'users',lb:'Resource Management',need:'viewResources'},
+    {id:'allocation',ic:'calendar-stats',lb:'Resource Allocation',need:'viewAllocation'},
+    {id:'approvals',ic:'checklist',lb:'Approvals',need:'approve'},
+    {id:'delegate',ic:'user-share',lb:'Delegate Workflow',need:'delegate'},
+    {id:'settings',ic:'settings',lb:'Settings',need:'__self'},
+  ];
+  return all.filter(p=>p.need==='__self'||can(p.need));
+}
+function buildMenu(){
+  document.getElementById('menu').innerHTML=menuPages().map(p=>{
+    let badge='';
+    if(p.id==='approvals'){const n=visiblePendingApprovals().length;if(n>0)badge=`<span class="bdg" style="background:var(--red);">${n}</span>`;}
+    if(p.id==='projects'){const np=S.projects.filter(eligible).length;if(np)badge=`<span class="bdg" style="background:var(--green);">+${np}</span>`;}
+    return `<div class="nav-item ${p.id===page?'active':''}" onclick="go('${p.id}')"><i class="ti ti-${p.ic}"></i>${p.lb}${badge}</div>`;
+  }).join('');
+}
+// Pending project change requests the current approver can act on (deboarding no longer uses approval).
+function visiblePendingApprovals(){
+  return S.approvals.filter(a=>a.status==='pending'&&isApprover());
+}
+function go(p){page=p;buildMenu();render();}
+
+const TITLES={dashboard:['Dashboard','Overview and financial analytics'],projects:['Projects','Track and manage SAP project engagements'],resources:['Resource Management','Onboard new resources or deboard existing ones'],allocation:['Resource Allocation','Who is staffed on what, and availability'],approvals:['Approvals','Project change requests and resource deboarding'],delegate:['Delegate Workflow','Hand approval authority to another resource'],settings:['Settings','Your account and password']};
+function render(){
+  lifecycleSweep();
+  const[t,s]=TITLES[page];
+  document.getElementById('ptitle').innerHTML=`<h1 style="font-size:20px;font-weight:600;margin:0;">${t}</h1><p style="font-size:12px;color:var(--muted);margin:2px 0 0;">${s}</p>`;
+  ({dashboard:rDash,projects:rProj,resources:rRes,allocation:rAlloc,approvals:rAppr,delegate:rDel,settings:rSettings}[page])();
+  buildMenu();
+}
+
+/* ---------- DASHBOARD ---------- */
+let charts={};
+function rDash(){
+  const dv={};PROJ_STATUS.forEach(s=>dv[s]=S.projects.filter(p=>p.status===s).length);
+  const nProj=S.projects.filter(p=>p.kind==='Active Project').length;
+  const nOpp=S.projects.filter(p=>p.kind==='Opportunity').length;
+  const totRev=S.projects.reduce((s,p)=>s+projRev(p),0);
+  const totCost=S.projects.reduce((s,p)=>s+projCost(p),0);
+  const totGP=totRev-totCost;
+  const pend=S.approvals.filter(a=>a.status==='pending').length;
+  const k=(ic,c,v,l,s)=>`<div class="kpi"><div class="kpi-ic" style="background:${c}18;color:${c};"><i class="ti ti-${ic}"></i></div><div><div style="font-size:20px;font-weight:600;line-height:1;">${v}</div><div style="font-size:11px;font-weight:500;color:#475569;margin-top:2px;">${l}</div><div style="font-size:10px;color:var(--faint);">${s}</div></div></div>`;
+  document.getElementById('content').innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px;">
+      ${k('folder','#059669',nProj,'Active Projects','Engagements')}
+      ${k('briefcase','#7c3aed',nOpp,'Opportunities','In pipeline')}
+      ${k('cash','#2563eb',fmt(Math.round(totRev)),'Revenue','Entered (mixed cur)')}
+      ${k('chart-pie','#16a34a',fmt(Math.round(totGP)),'Gross Profit','Rev − Cost')}
+      ${k('checklist','#ea580c',pend,'Pending','Approvals')}
+    </div>
+    <div class="card" style="padding:14px;margin-bottom:14px;">
+      <div class="sec" style="margin-top:0;"><span class="dot" style="background:var(--green);"></span>Project Delivery Status</div>
+      <div style="display:grid;grid-template-columns:repeat(9,1fr);gap:6px;">
+        ${PROJ_STATUS.map(s=>{const c=PSC[s];return `<div class="lane" onclick="go('projects');setTimeout(()=>filterByStatus('${s}'),50)" style="cursor:pointer;"><div style="font-size:18px;font-weight:600;color:${c[1]};">${dv[s]}</div><div style="font-size:9px;color:var(--muted);margin-top:2px;">${s}</div></div>`;}).join('')}
+      </div>
+    </div>
+    <div class="sec"><span class="dot"></span>Financial Analytics</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px;">
+      <select id="fa-pm" onchange="render()" style="font-size:11px;padding:6px 9px;background:#fef9e7;border-color:#f4d35e;min-width:200px;flex:1;">${['PM',...new Set(S.resources.filter(r=>r.type!=='TDL').map(r=>r.name))].map(o=>`<option>${o}</option>`).join('')}</select>
+      <select id="fa-tower" onchange="render()" style="font-size:11px;padding:6px 9px;">${['Tower',...TOWERS].map(o=>`<option>${o}</option>`).join('')}</select>
+      <select id="fa-month" onchange="render()" style="font-size:11px;padding:6px 9px;">${['Month',...MONTHS].map(o=>`<option>${o}</option>`).join('')}</select>
+      <select id="fa-quarter" onchange="render()" style="font-size:11px;padding:6px 9px;">${['Quarter','Q1','Q2','Q3','Q4'].map(o=>`<option>${o}</option>`).join('')}</select>
+      <select id="fa-status" onchange="render()" style="font-size:11px;padding:6px 9px;">${['Status',...PROJ_STATUS].map(o=>`<option>${o}</option>`).join('')}</select>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;">
+      <div class="card" style="padding:14px;"><div style="font-size:14px;font-weight:500;margin-bottom:8px;">Revenue Master</div><div style="position:relative;height:230px;"><canvas id="c-rev"></canvas></div></div>
+      <div class="card" style="padding:14px;"><div style="font-size:14px;font-weight:500;margin-bottom:8px;">Cost Master</div><div style="position:relative;height:230px;"><canvas id="c-cost"></canvas></div></div>
+      <div class="card" style="padding:14px;"><div style="font-size:14px;font-weight:500;margin-bottom:8px;color:var(--green);">GP Master</div><div style="position:relative;height:230px;"><canvas id="c-gp"></canvas></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px;">
+      <div class="card" style="padding:14px;"><div style="font-size:14px;font-weight:500;margin-bottom:8px;">Forecasted vs Actual Revenue</div><div style="position:relative;height:230px;"><canvas id="c-fva"></canvas></div></div>
+      <div class="card" style="padding:14px;"><div style="font-size:13px;font-weight:500;margin-bottom:8px;display:flex;align-items:center;gap:6px;"><i class="ti ti-flag" style="color:var(--red);"></i>Red Flags <span id="flagn" class="pill" style="background:var(--redbg);color:var(--red);"></span></div><div id="flags"></div></div>
+    </div>`;
+  drawCharts();
+}
+function faFilters(){
+  const g=id=>{const el=document.getElementById(id);return el?el.value:null;};
+  return{pm:g('fa-pm'),tower:g('fa-tower'),month:g('fa-month'),quarter:g('fa-quarter'),status:g('fa-status')};
+}
+const Q={Jan:'Q1',Feb:'Q1',Mar:'Q1',Apr:'Q2',May:'Q2',Jun:'Q2',Jul:'Q3',Aug:'Q3',Sep:'Q3',Oct:'Q4',Nov:'Q4',Dec:'Q4'};
+function monthlyAgg(){
+  const f=faFilters();
+  const rev={},cost={},frev={};MONTHS.forEach(m=>{rev[m]=0;cost[m]=0;frev[m]=0;});
+  S.projects.forEach(p=>{
+    if(f.pm&&f.pm!=='PM'&&p.pm!==f.pm)return;
+    if(f.tower&&f.tower!=='Tower'&&p.tower!==f.tower)return;
+    if(f.status&&f.status!=='Status'&&p.status!==f.status)return;
+    finBuckets(p);
+    const mok=(mm)=>!(f.month&&f.month!=='Month'&&mm!==f.month)&&!(f.quarter&&f.quarter!=='Quarter'&&Q[mm]!==f.quarter);
+    p.actualRevenue.forEach(r=>{if(rev[r.month]==null)return;if(!mok(r.month))return;rev[r.month]+=Number(r.amt);});
+    p.actualCost.forEach(c=>{if(cost[c.month]==null)return;if(!mok(c.month))return;cost[c.month]+=Number(c.amt);});
+    p.forecastRevenue.forEach(r=>{if(frev[r.month]==null)return;if(!mok(r.month))return;frev[r.month]+=Number(r.amt);});
+  });
+  return{rev,cost,frev};
+}
+const barValueLabels={
+  id:'barValueLabels',
+  afterDatasetsDraw(chart){
+    if(chart.config.type!=='bar')return;
+    const ctx=chart.ctx;
+    chart.data.datasets.forEach((ds,di)=>{
+      if(ds.type&&ds.type!=='bar')return;
+      const meta=chart.getDatasetMeta(di);
+      meta.data.forEach((bar,i)=>{
+        const val=ds.data[i];if(val==null||val===0)return;
+        const txt=Number(val).toLocaleString();
+        ctx.save();
+        ctx.font='600 9px '+getComputedStyle(document.body).fontFamily;
+        const padX=4,padY=2,th=10,tw=ctx.measureText(txt).width;
+        const bw=tw+padX*2,bh=th+padY*2;
+        let cx=bar.x,cy=bar.y-bh/2-2;
+        if(cy-bh/2<2)cy=bar.y+bh/2+2;
+        const x=cx-bw/2,y=cy-bh/2,r=4;
+        ctx.fillStyle='#1f2937';
+        ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+bw,y,x+bw,y+bh,r);ctx.arcTo(x+bw,y+bh,x,y+bh,r);ctx.arcTo(x,y+bh,x,y,r);ctx.arcTo(x,y,x+bw,y,r);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,cx,cy);
+        ctx.restore();
+      });
+    });
+  }
+};
+function drawCharts(){
+  const{rev,cost,frev}=monthlyAgg();
+  const revArr=MONTHS.map(m=>Math.round(rev[m])),costArr=MONTHS.map(m=>Math.round(cost[m])),gpArr=MONTHS.map((m,i)=>revArr[i]-costArr[i]);
+  const forecast=MONTHS.map(m=>Math.round(frev[m]));
+  const baseOpts=()=>({responsive:true,maintainAspectRatio:false,layout:{padding:{top:20}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>Number(c.parsed.y).toLocaleString()}}},scales:{x:{title:{display:true,text:'Month / Quarter',font:{size:10},color:'#64748b'},ticks:{font:{size:9},autoSkip:false},grid:{display:false}},y:{title:{display:true,text:'Amount',font:{size:10},color:'#94a3b8'},ticks:{display:false},grid:{display:false},border:{display:false}}}});
+  const mk=(id,data,color)=>{if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),{type:'bar',data:{labels:MONTHS,datasets:[{data,backgroundColor:color,borderRadius:2,barPercentage:0.62,categoryPercentage:0.8}]},options:baseOpts(),plugins:[barValueLabels]});};
+  mk('c-rev',revArr,'#2563eb');mk('c-cost',costArr,'#64748b');mk('c-gp',gpArr,'#16a34a');
+  if(charts['c-fva'])charts['c-fva'].destroy();
+  charts['c-fva']=new Chart(document.getElementById('c-fva'),{data:{labels:MONTHS,datasets:[{type:'bar',label:'Actual',data:revArr,backgroundColor:'#2563eb',borderRadius:3,order:2},{type:'line',label:'Forecast',data:forecast,borderColor:'#d97706',backgroundColor:'#d97706',borderWidth:2,pointRadius:2,tension:.3,order:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',labels:{font:{size:9},boxWidth:10}}},scales:{x:{ticks:{font:{size:9}},grid:{display:false}},y:{ticks:{font:{size:9},callback:v=>v>=1000?(v/1000)+'k':v},grid:{color:'#f1f5f9'}}}}});
+  const flags=[];
+  S.projects.forEach(p=>{const r=projRev(p),c=projCost(p);if(r>0){const m=Math.round((r-c)/r*100);if(m<25)flags.push({t:'Low GP margin',d:`${p.code}: ${m}% margin`,s:'high'});}if(c>r&&r>0)flags.push({t:'Cost exceeds revenue',d:`${p.code}: cost over revenue`,s:'high'});});
+  S.projects.forEach(p=>{if(atRisk(p)){const left=daysToArchive(p);flags.push({t:'Opportunity SoW not approved',d:`${p.code}: ${esc(p.name)} — auto-archives in ${left} day${left===1?'':'s'} unless SoW approved`,s:'high'});}});
+  MONTHS.forEach((m,i)=>{if(forecast[i]>0&&revArr[i]>0){const sh=Math.round((1-revArr[i]/forecast[i])*100);if(sh>15)flags.push({t:'Revenue shortfall',d:`${m}: ${sh}% below forecast`,s:'med'});}});
+  document.getElementById('flagn').textContent=flags.length;
+  document.getElementById('flags').innerHTML=flags.length?flags.slice(0,5).map(f=>{const c=f.s==='high'?'#dc2626':'#d97706';return `<div style="display:flex;gap:8px;padding:8px 10px;border-radius:8px;background:${f.s==='high'?'#fef2f2':'#fffbeb'};border:1px solid ${f.s==='high'?'#fecaca':'#fde68a'};margin-bottom:6px;"><i class="ti ti-alert-triangle" style="color:${c};font-size:14px;margin-top:1px;"></i><div><div style="font-size:11px;font-weight:500;color:${c};">${f.t}</div><div style="font-size:11px;color:var(--muted);">${f.d}</div></div></div>`;}).join(''):'<div style="font-size:12px;color:var(--faint);text-align:center;padding:16px;">No red flags</div>';
+}
+
+/* ---------- PROJECTS ---------- */
+let pFilter={kind:'All',tower:'All',ctype:'All',status:'All',pmipm:'All',ibmpm:'All',wbs:'All',q:''};
+function filterByStatus(s){pFilter.status=s;render();}
+function rProj(){
+  const create=can('createProject')?`<button class="b" onclick="entryModal()" style="background:#fff;color:var(--navy);font-weight:600;"><i class="ti ti-plus"></i>New Entry</button>`:'';
+  const uniq=(k)=>['All',...new Set(S.projects.map(p=>p[k]).filter(Boolean))];
+  const fdate=d=>{if(!d)return '—';const dt=new Date(d);return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
+  const filtered=S.projects.filter(p=>
+    (pFilter.kind==='All'||p.kind===pFilter.kind)&&
+    (pFilter.tower==='All'||p.tower===pFilter.tower)&&(pFilter.ctype==='All'||p.ctype===pFilter.ctype)&&
+    (pFilter.status==='All'||p.status===pFilter.status)&&(pFilter.pmipm==='All'||p.pmipm===pFilter.pmipm)&&
+    (pFilter.ibmpm==='All'||p.ibmpm===pFilter.ibmpm)&&(pFilter.wbs==='All'||p.wbs===pFilter.wbs)&&
+    (!pFilter.q||p.name.toLowerCase().includes(pFilter.q.toLowerCase())));
+  const sel=(k,opts)=>`<select onchange="setPF('${k}',this.value)" style="font-size:12px;padding:7px 9px;">${opts.map(o=>`<option ${o===pFilter[k]?'selected':''}>${o}</option>`).join('')}</select>`;
+  const riskList=S.projects.filter(atRisk);
+  const banner=riskList.length?`<div class="card" style="padding:12px 16px;margin-bottom:12px;background:#fff7ed;border-color:#fed7aa;"><div style="display:flex;align-items:flex-start;gap:10px;"><i class="ti ti-alert-triangle" style="color:var(--red);font-size:18px;margin-top:1px;"></i><div><div style="font-size:12px;font-weight:600;color:#9a3412;">${riskList.length} opportunit${riskList.length===1?'y':'ies'} past start date without SoW approval</div>${riskList.map(p=>{const left=daysToArchive(p);return `<div style="font-size:11px;color:#9a3412;margin-top:3px;">${esc(p.code)} · ${esc(p.name)} — auto-archives in <b>${left} day${left===1?'':'s'}</b> unless SoW is approved</div>`;}).join('')}</div></div></div>`:'';
+  document.getElementById('content').innerHTML=banner+`
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="background:var(--navy);padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div><div style="color:#fff;font-size:16px;font-weight:600;">All Projects</div><div style="color:#c7d2fe;font-size:12px;">${filtered.length} project(s) listed</div></div>
+        <div style="flex:1;display:flex;justify-content:center;min-width:200px;"><div style="position:relative;width:340px;max-width:100%;"><i class="ti ti-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#c7d2fe;font-size:14px;"></i><input placeholder="Search by project name..." value="${esc(pFilter.q)}" oninput="setPF('q',this.value)" style="width:100%;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:13px;padding-left:34px;"></div></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="b" onclick="exportProjects()" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);"><i class="ti ti-download"></i>Export CSV</button>
+          ${create}
+        </div>
+      </div>
+      <div style="padding:14px 16px;display:grid;grid-template-columns:repeat(7,1fr);gap:10px;border-bottom:1px solid var(--line);">
+        <div><label>Type</label>${sel('kind',['All',...KINDS])}</div>
+        <div><label>Tower</label>${sel('tower',uniq('tower'))}</div>
+        <div><label>Contract Type</label>${sel('ctype',uniq('ctype'))}</div>
+        <div><label>Status</label>${sel('status',['All',...PROJ_STATUS])}</div>
+        <div><label>PMI Manager</label>${sel('pmipm',uniq('pmipm'))}</div>
+        <div><label>IBM Manager</label>${sel('ibmpm',uniq('ibmpm'))}</div>
+        <div><label>WBS</label>${sel('wbs',uniq('wbs'))}</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="min-width:1160px;">
+          <thead><tr><th>Project Name</th><th>Type</th><th>Tower</th><th>Contract Type</th><th>TCV</th><th>Start Date</th><th>End Date</th><th>Go-Live</th><th>Status</th><th>Phase</th><th>SoW</th><th>WBS</th><th style="text-align:right;">Actions</th></tr></thead>
+          <tbody>${filtered.map(p=>{
+            const c=PSC[p.status]||['#f1f5f9','#64748b'];const el=eligible(p);const risk=atRisk(p);const left=daysToArchive(p);
+            const kc=p.kind==='Opportunity'?['#ede9fe','#7c3aed']:['#dbeafe','#1e40af'];
+            const rowbg=el?'background:#faf5ff;':(risk?'background:#fff7ed;':'');
+            let nameNote='';
+            if(el)nameNote=' · <span style="color:var(--purple);">converting</span>';
+            else if(risk)nameNote=` · <span style="color:var(--red);">SoW not approved — archives in ${left} day${left===1?'':'s'}</span>`;
+            const phaseEditable=(p.kind==='Active Project'&&WORKING_STATUSES.includes(p.status)&&can('editProject'));
+            return `<tr ${rowbg?`style="${rowbg}"`:''}>
+              <td style="font-weight:500;max-width:200px;">${esc(p.name)}<div style="font-size:10px;font-family:monospace;color:var(--faint);">${p.code}${nameNote}</div></td>
+              <td><span class="pill" style="background:${kc[0]};color:${kc[1]};">${p.kind}</span></td>
+              <td style="color:var(--muted);">${p.tower}</td><td style="color:var(--muted);">${p.ctype}</td>
+              <td style="font-weight:500;">${esc(p.currency)} ${fmt(p.contract_value)}</td>
+              <td style="color:var(--muted);font-size:11px;">${fdate(p.start)}</td>
+              <td style="color:var(--muted);font-size:11px;">${fdate(p.end)}</td>
+              <td style="color:var(--muted);font-size:11px;">${fdate(p.go_live)}</td>
+              <td>${can('editProject')?`<span id="status-${p.id}"><button class="act" style="background:${c[0]};color:${c[1]};border-color:${c[1]}40;" onclick="editStatus(${p.id})"><i class="ti ti-edit"></i>${esc(p.status)}</button></span>`:`<span class="pill" style="background:${c[0]};color:${c[1]};">${p.status}</span>`}</td>
+              <td>${(p.kind==='Active Project'&&WORKING_STATUSES.includes(p.status))?(phaseEditable?`<span id="phase-${p.id}"><button class="act" style="color:#2563eb;border-color:#bfdbfe;" onclick="editPhase(${p.id})"><i class="ti ti-edit"></i>${esc(p.phase||PHASES[0])}</button></span>`:`<span class="pill" style="background:#eff6ff;color:#2563eb;">${esc(p.phase||PHASES[0])}</span>`):'<span style="color:var(--faint);font-size:11px;">—</span>'}</td>
+              <td>${p.sowFile?`<button class="act" style="color:var(--blue);border-color:#bfdbfe;" onclick="dlSow(${p.id})"><i class="ti ti-download"></i>SoW</button>`:`<button class="act" style="color:var(--faint);border-color:var(--line);" onclick="upSow(${p.id})"><i class="ti ti-upload"></i>Upload</button>`}</td>
+              <td style="font-family:monospace;font-size:11px;color:var(--muted);">${p.wbs||'—'}</td>
+              <td style="text-align:right;white-space:nowrap;">
+                ${can('editFinance')?`<button class="act" style="color:var(--amber);border-color:#fde68a;" onclick="finModal(${p.id})"><i class="ti ti-currency-dollar"></i>Financials</button>`:''}
+                <button class="act" style="color:var(--green);border-color:#bbf7d0;" onclick="resourceMap(${p.id})"><i class="ti ti-users"></i>Resource Mapping</button>
+                ${can('editProject')?`<button class="act" style="color:var(--muted);border-color:var(--line);" onclick="entryModal(${p.id})"><i class="ti ti-edit"></i>Edit</button>`:''}
+              </td>
+            </tr>`;
+          }).join('')||'<tr><td colspan="13" class="empty">No entries match filters</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+function setPF(k,v){pFilter[k]=v;render();}
+function dlSow(id){const p=S.projects.find(x=>x.id===id);toast('Downloading '+p.sowFile,'ok');}
+function upSow(id){const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,.doc,.docx';inp.onchange=()=>{if(inp.files[0]){S.projects.find(x=>x.id===id).sowFile=inp.files[0].name;persist();render();toast('SoW uploaded: '+inp.files[0].name,'ok');}};inp.click();}
+let mapPid=null,mapEditId=null;
+function resourceMap(id){mapPid=id;mapEditId=null;drawMap();}
+function drawMap(){
+  const p=S.projects.find(x=>x.id===mapPid);
+  const win=monthWindow(p);
+  const isActive=p.kind==='Active Project';
+  const engColor=isActive?'#0d9488':'#7c3aed';
+  const engLabel=isActive?'Active engagement':'Forecasted engagement';
+  const lines=S.alloc.filter(a=>a.pid===mapPid).sort((a,b)=>(a.year-b.year)||(MONTHS.indexOf(a.month)-MONTHS.indexOf(b.month)));
+  const editable=can('editProject');
+  const res=activeResources();
+  const ed=mapEditId?S.alloc.find(a=>a.id===mapEditId):null;
+  const monthOpts=win.map(w=>`<option value="${w.label}|${w.year}" ${ed&&ed.month===w.label&&ed.year===w.year?'selected':''}>${w.label} ${w.year}</option>`).join('');
+  const resOpts=res.map(r=>`<option value="${r.id}" ${ed&&ed.rid===r.id?'selected':''}>${esc(r.name)} — ${r.type}${r.sprofile?' ('+esc(r.sprofile)+')':''}</option>`).join('');
+  const form=editable?`
+    <div style="background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px;">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">${ed?'Edit mapping':'Add resource mapping'}</div>
+      ${win.length?'':'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:8px 10px;font-size:11px;color:#9a3412;margin-bottom:8px;"><i class="ti ti-alert-triangle"></i> Set the project Start and End dates first — the month list comes from that window.</div>'}
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:8px;">
+        <div><label>Resource</label><select id="mp-res" ${win.length?'':'disabled'}>${resOpts}</select></div>
+        <div><label>Month</label><select id="mp-month" onchange="mapFreeHint()" ${win.length?'':'disabled'}>${monthOpts}</select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div><label>S-Profile</label><input id="mp-sp" value="${ed?esc(ed.sprofile||''):''}" placeholder="e.g. P2" ${win.length?'':'disabled'}></div>
+        <div><label>Mandays</label><input id="mp-md" type="number" min="0" step="0.5" value="${ed?ed.mandays:''}" oninput="mapFreeHint()" placeholder="0" ${win.length?'':'disabled'}></div>
+        <div><label>Rate / manday</label><input id="mp-rate" type="number" min="0" value="${ed?ed.rate:''}" placeholder="0" ${win.length?'':'disabled'}></div>
+      </div>
+      <div id="mp-hint" style="font-size:11px;color:var(--muted);margin-bottom:8px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="b" style="background:${engColor};color:#fff;border:none;${win.length?'':'opacity:.5;pointer-events:none;'}" onclick="saveMap()"><i class="ti ti-check"></i>${ed?'Update':'Add'} mapping</button>
+        ${ed?`<button class="b" onclick="mapEditId=null;drawMap();">Cancel edit</button>`:''}
+      </div>
+    </div>`:'<div style="background:#ecfeff;border-radius:6px;padding:9px 12px;font-size:11px;color:#155e75;margin-bottom:12px;"><i class="ti ti-eye"></i> View only. Resource mapping is edited by Project Managers and the SAP Delivery Lead.</div>';
+  document.getElementById('modal-root').innerHTML=`<div class="ovl" onclick="if(event.target===this)closeM()"><div class="modal" style="max-width:620px;">
+    <div style="background:${engColor};padding:14px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center;"><div style="font-size:15px;font-weight:500;"><i class="ti ti-users"></i> ${esc(p.name)} · Resource Mapping</div><button onclick="closeM()" style="color:#fff;background:rgba(255,255,255,.2);border:none;border-radius:5px;width:26px;height:26px;font-size:16px;">×</button></div>
+    <div style="padding:18px;max-height:68vh;overflow:auto;">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;"><span class="pill" style="background:${engColor}18;color:${engColor};">${engLabel}</span><span style="font-size:11px;color:var(--muted);">${esc(p.code)} · ${p.kind}${isActive?'':' (becomes active engagement on SoW approval)'}</span></div>
+      ${form}
+      <table><thead><tr><th>Resource</th><th>Month</th><th>S-Profile</th><th style="text-align:right;">Mandays</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Cost</th>${editable?'<th></th>':''}</tr></thead>
+        <tbody>${lines.map(a=>{const r=S.resources.find(x=>x.id===a.rid);const over=allocIsActive(a)&&activeMandays(a.rid,a.month,a.year)>MAX_MD;return `<tr>
+          <td style="font-weight:500;">${esc(r?r.name:'—')}</td><td>${a.month} ${a.year}</td><td>${esc(a.sprofile||'—')}</td>
+          <td style="text-align:right;${over?'color:var(--red);font-weight:600;':''}">${a.mandays}${over?' ⚑':''}</td>
+          <td style="text-align:right;">${a.rate||0}</td><td style="text-align:right;font-weight:500;">${fmt((a.mandays||0)*(a.rate||0))}</td>
+          ${editable?`<td style="text-align:right;white-space:nowrap;"><button class="act" style="color:var(--blue);border-color:#bfdbfe;" onclick="mapEditId=${a.id};drawMap();"><i class="ti ti-edit"></i></button><button class="act" style="color:var(--red);border-color:#fecaca;" onclick="delMap(${a.id})"><i class="ti ti-trash"></i></button></td>`:''}
+        </tr>`;}).join('')||`<tr><td colspan="${editable?7:6}" class="empty">No resources mapped yet</td></tr>`}</tbody>
+      </table>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;"><button class="b bg" onclick="closeM();render();toast('Resource mapping saved','ok')"><i class="ti ti-check"></i>Done</button></div>
+    </div>
+  </div></div>`;
+  if(editable&&win.length)mapFreeHint();
+}
+function mapFreeHint(){
+  const rid=Number(val('mp-res'));const mv=val('mp-month');if(!mv)return;const[month,year]=mv.split('|');const yr=Number(year);
+  const booked=bookedMandays(rid,month,yr,mapEditId);
+  const free=Math.max(0,MAX_MD-booked);
+  const md=Number(val('mp-md'))||0;
+  const el=document.getElementById('mp-hint');if(!el)return;
+  const r=S.resources.find(x=>x.id===rid);const nm=r?r.name:'This resource';
+  if(md>free)el.innerHTML=`<span style="color:var(--red);"><i class="ti ti-alert-triangle"></i> ${esc(nm)} is already booked ${booked} manday(s) in ${month} ${year}. Only ${free} of the ${MAX_MD}-manday capacity remain — reduce to ${free} or less.</span>`;
+  else el.innerHTML=`<span style="color:var(--green);"><i class="ti ti-circle-check"></i> ${esc(nm)} is booked ${booked}/${MAX_MD} mandays in ${month} ${year}. ${free} manday(s) still available.</span>`;
+}
+function saveMap(){
+  const p=S.projects.find(x=>x.id===mapPid);
+  const rid=Number(val('mp-res'));const mv=val('mp-month');const sp=val('mp-sp').trim();
+  const md=Number(val('mp-md'));const rate=Number(val('mp-rate'))||0;
+  if(!rid||!mv||!md||md<=0){toast('Select resource, month and mandays (>0)',1);return;}
+  const[month,year]=mv.split('|');const yr=Number(year);
+  // Enforce the 30-manday cap on TOTAL booking (across all projects, active + forecast).
+  const booked=bookedMandays(rid,month,yr,mapEditId);
+  const free=Math.max(0,MAX_MD-booked);
+  if(md>free){const r=S.resources.find(x=>x.id===rid);toast(`${r?r.name:'Resource'} is already booked ${booked} manday(s) in ${month} ${year} across projects. Only ${free} of the ${MAX_MD}-manday capacity is available — reduce mandays to ${free} or less.`,1);return;}
+  if(mapEditId){const a=S.alloc.find(x=>x.id===mapEditId);Object.assign(a,{rid,month,year:yr,mandays:md,sprofile:sp,rate});mapEditId=null;}
+  else S.alloc.push({id:S.nid.al++,rid,pid:mapPid,month,year:yr,mandays:md,sprofile:sp,rate});
+  persist();drawMap();toast('Mapping saved','ok');
+}
+function delMap(id){S.alloc=S.alloc.filter(a=>a.id!==id);persist();drawMap();toast('Mapping removed');}
+function phaseBar(p){
+  const idx=PHASES.indexOf(p.phase||PHASES[0]);
+  return `<div style="display:flex;align-items:flex-start;margin-top:6px;">${PHASES.map((ph,i)=>{const done=i<idx,cur=i===idx;const bg=done?'var(--green)':cur?'var(--blue)':'#e2e8f0';const tc=done?'var(--green)':cur?'var(--blue)':'var(--faint)';const line=i<PHASES.length-1?`<div class="ph-line" style="background:${i<idx?'var(--green)':'#e2e8f0'};"></div>`:'';return `<div class="ph" onclick="${myType()!=='TDL'?`setPhase(${p.id},'${ph}')`:''}" style="cursor:pointer;">${line}<div class="ph-dot" style="background:${bg};">${done?'<i class="ti ti-check" style="font-size:10px;"></i>':cur?'<i class="ti ti-player-play" style="font-size:8px;"></i>':''}</div><div class="ph-lbl" style="color:${tc};font-weight:${cur?'500':'400'};">${ph}</div></div>`;}).join('')}</div>`;
+}
+function exportProjects(){
+  const rows=S.projects.map(p=>[p.code,p.name,p.kind,p.tower,p.ctype,p.contract_value,p.currency,p.start||'',p.end||'',p.go_live||'',p.status,p.wbs||'',p.pmipm||'',p.ibmpm||'',p.sowFile||'']);
+  const csv=[['Code','Name','Type','Tower','Contract Type','TCV','Currency','Start','End','Go-Live','Status','WBS','PMI Manager','IBM Manager','SoW'].join(','),...rows.map(r=>r.map(c=>`"${c}"`).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='projects.csv';a.click();toast('CSV exported','ok');
+}
+function editPhase(id){
+  const p=S.projects.find(x=>x.id===id);const wrap=document.getElementById('phase-'+id);if(!wrap)return;
+  wrap.innerHTML=`<select id="phasesel-${id}" style="font-size:11px;padding:3px 6px;" onchange="commitPhase(${id})" onblur="commitPhase(${id})">${PHASES.map(ph=>`<option ${ph===(p.phase||PHASES[0])?'selected':''}>${ph}</option>`).join('')}</select>`;
+  const sel=document.getElementById('phasesel-'+id);sel.focus();
+}
+function commitPhase(id){const sel=document.getElementById('phasesel-'+id);if(!sel)return;const v=sel.value;S.projects.find(p=>p.id===id).phase=v;persist();render();toast('Phase: '+v);}
+function setPhase(id,ph){S.projects.find(p=>p.id===id).phase=ph;persist();render();toast('Phase: '+ph);}
+// Kind is DERIVED from status — never set independently.
+// Pipeline / SoW submitted -> Opportunity. SoW approved and beyond -> Active Project.
+const ACTIVE_STATUSES=['SoW approved','In Progress','Active','Completed','Deferred','On hold','Cancelled'];
+function kindForStatus(status){return ACTIVE_STATUSES.includes(status)?'Active Project':'Opportunity';}
+function syncKind(p){
+  const k=kindForStatus(p.status);
+  p.kind=(p.status==='Archived')?'Opportunity':k;
+  // phase only exists once it's an active project; clear it if it falls back to opportunity
+  if(p.kind!=='Active Project')p.phase=null;
+  else if(WORKING_STATUSES.includes(p.status)&&!p.phase)p.phase=PHASES[0];
+}
+// Status options: an opportunity can only move within Pipeline/SoW submitted/SoW approved.
+// Once SoW approved, the full active set unlocks (In Progress onward).
+function statusOptionsFor(p){
+  if(p.kind==='Opportunity'&&p.status!=='SoW approved')return OPP_STATUS;
+  return PROJ_STATUS;
+}
+function editStatus(id){
+  const p=S.projects.find(x=>x.id===id);const wrap=document.getElementById('status-'+id);if(!wrap)return;
+  const opts=statusOptionsFor(p);
+  wrap.innerHTML=`<select id="statussel-${id}" style="font-size:11px;padding:3px 6px;" onchange="setProjStatus(${id},this.value)" onblur="setProjStatus(${id},this.value)">${opts.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select>`;
+  const sel=document.getElementById('statussel-'+id);sel.focus();
+}
+function setProjStatus(id,v){
+  const p=S.projects.find(x=>x.id===id);if(p.status===v){render();return;}
+  const wasKind=p.kind;
+  p.status=v;
+  syncKind(p);
+  if(wasKind==='Opportunity'&&p.kind==='Active Project')toast('SoW approved — converted to Active Project','ok');
+  else if(wasKind==='Active Project'&&p.kind==='Opportunity')toast('Status below SoW approved — moved back to Opportunity','ok');
+  else toast('Status: '+v);
+  persist();render();
+}
+
+/* unified entry create/edit modal */
+function entryModal(id){
+  const ed=id!=null,p=ed?S.projects.find(x=>x.id===id):{code:'',name:'',client_name:'',status:'Pipeline',tower:TOWERS[0],ctype:CTYPES[0],contract_value:'',currency:'CHF',wbs:'',start:'',end:'',go_live:'',pmipm:'',ibmpm:'',pmi:'',ibm:'',sowFile:null};
+  const pmNames=[...new Set(S.resources.filter(r=>r.type!=='TDL').map(r=>r.name))];
+  document.getElementById('modal-root').innerHTML=`<div class="ovl" onclick="if(event.target===this)closeM()"><div class="modal" style="max-width:480px;">
+    <div style="background:var(--navy);padding:14px 18px;color:#fff;font-size:15px;font-weight:500;">${ed?'Edit Entry':'New Entry'}</div>
+    <div style="padding:18px;max-height:64vh;overflow:auto;">
+      <div style="background:#eff6ff;border-radius:6px;padding:8px 10px;font-size:11px;color:#1e40af;margin-bottom:12px;"><i class="ti ti-info-circle"></i> Type is set by status: Pipeline or SoW submitted is an Opportunity; once SoW approved it becomes an Active Project.</div>
+      <div class="sec" style="margin-top:0;"><span class="dot"></span>Project Details</div>
+      <div class="r2"><div class="fld"><label>Code <span class="req">*</span></label><input id="p-code" value="${esc(p.code)}" ${ed?'disabled':''} placeholder="auto: OPP- / PRJ-"></div><div class="fld"><label>WBS</label><input id="p-wbs" value="${esc(p.wbs)}"></div></div>
+      <div class="fld"><label>Project Name <span class="req">*</span></label><input id="p-name" value="${esc(p.name)}"></div>
+      <div class="fld"><label>Client <span class="req">*</span></label><input id="p-client" value="${esc(p.client_name)}"></div>
+      <div class="sec"><span class="dot"></span>Classification</div>
+      <div class="r2"><div class="fld"><label>Tower</label><select id="p-tower">${TOWERS.map(t=>`<option ${t===p.tower?'selected':''}>${t}</option>`).join('')}</select></div><div class="fld"><label>Contract Type</label><select id="p-ctype">${CTYPES.map(t=>`<option ${t===p.ctype?'selected':''}>${t}</option>`).join('')}</select></div></div>
+      <div class="fld"><label>Status</label><select id="p-status">${(ed?statusOptionsFor(p):OPP_STATUS).map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select><div style="font-size:10px;color:var(--faint);margin-top:3px;">${ed?'':'New entries start as opportunities. The active statuses unlock after SoW approved.'}</div></div>
+      <div class="sec"><span class="dot"></span>Stakeholders</div>
+      <div class="r2"><div class="fld"><label>PMI PM Name</label><input id="p-pmipm" list="pmlist" value="${esc(p.pmipm)}"></div><div class="fld"><label>IBM PM Name</label><input id="p-ibmpm" list="pmlist" value="${esc(p.ibmpm)}"></div></div>
+      <datalist id="pmlist">${pmNames.map(n=>`<option>${esc(n)}</option>`).join('')}</datalist>
+      <div class="r2"><div class="fld"><label>PMI Manager Email</label><input id="p-pmi" value="${esc(p.pmi)}" placeholder="manager@pmi.com"></div><div class="fld"><label>IBM Manager Email</label><input id="p-ibm" value="${esc(p.ibm)}" placeholder="manager@ibm.com"></div></div>
+      <div class="sec"><span class="dot"></span>Financials & Timeline</div>
+      <div class="r2"><div class="fld"><label>TCV</label><input id="p-tcv" type="number" value="${p.contract_value}"></div><div class="fld"><label>Currency</label><select id="p-cur">${['CHF','USD','EUR','GBP','INR'].map(c=>`<option ${c===p.currency?'selected':''}>${c}</option>`).join('')}</select></div></div>
+      <div class="r3"><div class="fld"><label>Start Date</label><input id="p-start" type="date" value="${esc(p.start)}"></div><div class="fld"><label>End Date</label><input id="p-end" type="date" value="${esc(p.end)}"></div><div class="fld"><label>Go-Live</label><input id="p-golive" type="date" value="${esc(p.go_live)}"></div></div>
+      <div class="sec"><span class="dot"></span>SoW Document</div>
+      <div class="fld">${p.sowFile?`<div style="display:flex;align-items:center;gap:8px;font-size:12px;"><i class="ti ti-file-text" style="color:var(--blue);"></i>${esc(p.sowFile)} <button class="act" style="color:var(--red);border-color:#fecaca;" onclick="clearSowDraft()">Remove</button></div><input id="p-sow" type="hidden" value="${esc(p.sowFile)}">`:`<input id="p-sow-file" type="file" accept=".pdf,.doc,.docx" style="font-size:12px;padding:6px;"><div style="font-size:10px;color:var(--faint);margin-top:3px;">PDF/DOC/DOCX, max 5MB</div>`}</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;"><button class="b" onclick="closeM()">Cancel</button><button class="b bp" onclick="${ed?`saveEntry(${id})`:'createEntry()'}">${ed?'Save':'Create'}</button></div>
+    </div>
+  </div></div>`;
+}
+function clearSowDraft(){entryModalSowCleared=true;const el=document.getElementById('p-sow');if(el)el.value='';toast('SoW will be removed on save');}
+let entryModalSowCleared=false;
+function readEntry(){
+  const fileEl=document.getElementById('p-sow-file');const hiddenEl=document.getElementById('p-sow');
+  let sowFile=hiddenEl?hiddenEl.value:null;
+  if(fileEl&&fileEl.files&&fileEl.files[0])sowFile=fileEl.files[0].name;
+  return{code:val('p-code'),name:val('p-name'),client_name:val('p-client'),wbs:val('p-wbs'),tower:val('p-tower'),ctype:val('p-ctype'),status:val('p-status'),start:val('p-start'),end:val('p-end'),go_live:val('p-golive'),contract_value:Number(val('p-tcv'))||0,currency:val('p-cur'),pmipm:val('p-pmipm'),ibmpm:val('p-ibmpm'),pmi:val('p-pmi'),ibm:val('p-ibm'),sowFile};
+}
+function val(id){const el=document.getElementById(id);return el?el.value:'';}
+function createEntry(){
+  const d=readEntry();if(!d.code||!d.name||!d.client_name){toast('Fill required fields',1);return;}
+  if(S.projects.some(p=>p.code===d.code)){toast('Code exists',1);return;}
+  const r=S.resources.find(x=>x.name===d.pmipm);
+  const rec={id:S.nid.p++,...d,pmId:r?r.id:null,pm:d.pmipm||(r?r.name:''),phase:null,forecastRevenue:[],forecastCost:[],actualRevenue:[],actualCost:[]};
+  syncKind(rec);
+  S.projects.push(rec);
+  persist();closeM();render();toast(rec.kind==='Active Project'?'Active Project created':'Opportunity created','ok');
+}
+function saveEntry(id){const p=S.projects.find(x=>x.id===id);Object.assign(p,readEntry());syncKind(p);persist();closeM();render();toast('Entry updated','ok');}
+
+/* request edit (PM) */
+function reqModal(id){
+  const p=S.projects.find(x=>x.id===id);const f=['name','client_name','status','tower','contract_value','currency','go_live'];
+  const aName=S.resources.find(r=>r.id===approverId())?.name;
+  document.getElementById('modal-root').innerHTML=`<div class="ovl" onclick="if(event.target===this)closeM()"><div class="modal" style="max-width:420px;">
+    <div style="background:var(--purple);padding:14px 18px;color:#fff;font-size:15px;font-weight:500;">Request Edit · ${esc(p.code)}</div>
+    <div style="padding:18px;max-height:60vh;overflow:auto;">
+      <p style="font-size:11px;color:var(--muted);margin-bottom:12px;">Routes to <b>${esc(aName)}</b>. Nothing changes until approved.</p>
+      ${f.map(fl=>{
+        if(fl==='status')return `<div class="fld"><label>${FL[fl]}</label><select id="q-${fl}">${PROJ_STATUS.map(s=>`<option ${s===p[fl]?'selected':''}>${s}</option>`).join('')}</select></div>`;
+        if(fl==='tower')return `<div class="fld"><label>${FL[fl]}</label><select id="q-${fl}">${TOWERS.map(t=>`<option ${t===p[fl]?'selected':''}>${t}</option>`).join('')}</select></div>`;
+        if(fl==='currency')return `<div class="fld"><label>${FL[fl]}</label><select id="q-${fl}">${['CHF','USD','EUR','GBP','INR'].map(c=>`<option ${c===p[fl]?'selected':''}>${c}</option>`).join('')}</select></div>`;
+        const t=fl==='contract_value'?'number':fl==='go_live'?'date':'text';return `<div class="fld"><label>${FL[fl]}</label><input id="q-${fl}" type="${t}" value="${esc(p[fl])}"></div>`;
+      }).join('')}
+      <div class="fld"><label>Reason <span class="req">*</span></label><textarea id="q-reason" rows="2"></textarea></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;"><button class="b" onclick="closeM()">Cancel</button><button class="b bp" onclick="submitReq(${id})"><i class="ti ti-git-pull-request"></i>Submit</button></div>
+    </div>
+  </div></div>`;
+}
+function submitReq(id){
+  const p=S.projects.find(x=>x.id===id);const f=['name','client_name','status','tower','contract_value','currency','go_live'];
+  const reason=val('q-reason').trim();if(!reason){toast('Reason required',1);return;}
+  const ch={};f.forEach(fl=>{let v=val('q-'+fl);if(fl==='contract_value')v=Number(v)||0;if(String(v)!==String(p[fl]))ch[fl]={from:p[fl],to:v};});
+  if(!Object.keys(ch).length){toast('No changes',1);return;}
+  S.approvals.push({id:S.nid.a++,pid:id,code:p.code,pname:p.name,changes:ch,reason,by:me().name,status:'pending',date:new Date().toLocaleString()});
+  closeM();render();toast('Submitted for approval','ok');
+}
+
+/* rev/cost modal */
+let finMode='revenue',finScope='forecast',finPid=null;
+function finModal(id){finPid=id;finMode='revenue';finScope='forecast';drawFin();}
+function drawFin(){
+  const p=S.projects.find(x=>x.id===finPid);finBuckets(p);
+  const data=bucketArr(p,finScope,finMode);
+  const cfg=finMode==='revenue'?{color:'var(--blue)',ref:'PO Number',amt:'PO Amount',tot:'Total Revenue'}:{color:'var(--amber)',ref:'Cost Head',amt:'Cost Amount',tot:'Total Cost'};
+  const win=monthWindow(p);
+  const fRev=projForecastRev(p),fCost=projForecastCost(p),fGP=fRev-fCost;
+  const aRev=projRev(p),aCost=projCost(p),aGP=aRev-aCost;
+  const scopeColor=finScope==='forecast'?'#7c3aed':'#0d9488';
+  const curTotal=finScope==='forecast'?(finMode==='revenue'?fRev:fCost):(finMode==='revenue'?aRev:aCost);
+  const monthOpts=win.length?win.map(w=>`<option value="${w.label}|${w.year}">${w.label} ${w.year}</option>`).join(''):'';
+  document.getElementById('modal-root').innerHTML=`<div class="ovl" onclick="if(event.target===this)closeM()"><div class="modal" style="max-width:540px;">
+    <div style="background:${scopeColor};padding:14px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center;"><div style="font-size:15px;font-weight:500;"><i class="ti ti-currency-dollar"></i> ${esc(p.name)} · Financials</div><button onclick="closeM()" style="color:#fff;background:rgba(255,255,255,.2);border:none;border-radius:5px;width:26px;height:26px;font-size:16px;">×</button></div>
+    <div style="padding:18px;max-height:66vh;overflow:auto;">
+      <label>Financials set</label>
+      <div style="display:flex;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:3px;margin-bottom:12px;">
+        <button onclick="setFinScope('forecast')" style="flex:1;padding:8px;border:none;border-radius:6px;font-size:12px;font-weight:500;${finScope==='forecast'?'background:#7c3aed;color:#fff;':'background:none;color:var(--muted);'}"><i class="ti ti-chart-dots"></i> Forecasted</button>
+        <button onclick="setFinScope('actual')" style="flex:1;padding:8px;border:none;border-radius:6px;font-size:12px;font-weight:500;${finScope==='actual'?'background:#0d9488;color:#fff;':'background:none;color:var(--muted);'}"><i class="ti ti-circle-check"></i> Actual</button>
+      </div>
+      <label>Entry type</label>
+      <div style="display:flex;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:3px;margin-bottom:14px;">
+        <button onclick="setFinMode('revenue')" style="flex:1;padding:8px;border:none;border-radius:6px;font-size:12px;font-weight:500;${finMode==='revenue'?'background:var(--blue);color:#fff;':'background:none;color:var(--muted);'}">Revenue</button>
+        <button onclick="setFinMode('cost')" style="flex:1;padding:8px;border:none;border-radius:6px;font-size:12px;font-weight:500;${finMode==='cost'?'background:var(--amber);color:#fff;':'background:none;color:var(--muted);'}">Cost</button>
+      </div>
+      <div style="background:var(--greenbg2);border:1px solid #a7f3d0;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;margin-bottom:14px;"><span style="font-size:11px;font-weight:500;color:#065f46;">CONTRACT VALUE (TCV)</span><span style="font-size:14px;font-weight:500;color:var(--green);">${esc(p.currency)} ${fmt(p.contract_value)}</span></div>
+      ${win.length?'':'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;font-size:11px;color:#9a3412;margin-bottom:12px;"><i class="ti ti-alert-triangle"></i> Set the project Start and End dates first — the month list is built from that window.</div>'}
+      <div style="background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px;">
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">${finScope==='forecast'?'Forecasted':'Actual'} ${finMode}</div>
+        <div style="display:grid;grid-template-columns:1.4fr 1.3fr 1.2fr;gap:8px;margin-bottom:10px;">
+          <div><label>Month</label><select id="fe-m" ${win.length?'':'disabled'}><option value="">Select</option>${monthOpts}</select></div>
+          <div><label>${cfg.ref}</label><input id="fe-ref" placeholder="${finMode==='revenue'?'Max 10 digits':'e.g. Labour'}" ${win.length?'':'disabled'}></div>
+          <div><label>${cfg.amt}</label><input id="fe-amt" type="number" placeholder="0.00" ${win.length?'':'disabled'}></div>
+        </div>
+        <button class="b" style="background:${cfg.color};color:#fff;border:none;${win.length?'':'opacity:.5;pointer-events:none;'}" onclick="addFin()">+ Add ${finScope==='forecast'?'forecast':'actual'} line</button>
+      </div>
+      <table><thead><tr><th>Month</th><th>${cfg.ref}</th><th style="text-align:right;">${cfg.amt}</th><th></th></tr></thead>
+        <tbody>${data.map((r,i)=>`<tr><td>${r.month} ${r.year}</td><td style="font-family:monospace;">${esc(r.ref)}</td><td style="text-align:right;font-weight:500;">${fmt(r.amt)}</td><td style="text-align:center;"><button onclick="delFin(${i})" style="background:none;border:none;color:var(--faint);cursor:pointer;font-size:14px;">×</button></td></tr>`).join('')||`<tr><td colspan="4" class="empty">No ${finScope} ${finMode} entries</td></tr>`}</tbody>
+        <tfoot><tr style="background:var(--surf);font-weight:500;"><td colspan="2">${finScope==='forecast'?'Forecasted':'Actual'} ${cfg.tot}</td><td style="text-align:right;color:${cfg.color};">${fmt(curTotal)}</td><td></td></tr></tfoot>
+      </table>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
+        <div style="border:1px solid #ddd6fe;border-radius:8px;padding:10px;background:#faf5ff;">
+          <div style="font-size:10px;color:#7c3aed;text-transform:uppercase;font-weight:600;margin-bottom:6px;">Forecasted</div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;"><span style="color:var(--muted);">Revenue</span><span style="font-weight:500;">${fmt(fRev)}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;"><span style="color:var(--muted);">Cost</span><span style="font-weight:500;">${fmt(fCost)}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #e9d5ff;margin-top:4px;padding-top:4px;"><span style="color:#7c3aed;font-weight:600;">GP</span><span style="color:#7c3aed;font-weight:600;">${fmt(fGP)} <span style="font-size:9px;">${fRev>0?Math.round(fGP/fRev*100)+'%':''}</span></span></div>
+        </div>
+        <div style="border:1px solid #a7f3d0;border-radius:8px;padding:10px;background:var(--greenbg2);">
+          <div style="font-size:10px;color:#0d9488;text-transform:uppercase;font-weight:600;margin-bottom:6px;">Actual</div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;"><span style="color:var(--muted);">Revenue</span><span style="font-weight:500;">${fmt(aRev)}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;"><span style="color:var(--muted);">Cost</span><span style="font-weight:500;">${fmt(aCost)}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #a7f3d0;margin-top:4px;padding-top:4px;"><span style="color:#0d9488;font-weight:600;">GP</span><span style="color:#0d9488;font-weight:600;">${fmt(aGP)} <span style="font-size:9px;">${aRev>0?Math.round(aGP/aRev*100)+'%':''}</span></span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;"><button class="b" onclick="closeM()">Close</button><button class="b bg" onclick="closeM();render();toastSaved()"><i class="ti ti-check"></i>Done</button></div>
+    </div>
+  </div></div>`;
+}
+function setFinScope(s){finScope=s;drawFin();}
+function setFinMode(m){finMode=m;drawFin();}
+function addFin(){
+  const p=S.projects.find(x=>x.id===finPid);
+  const mv=val('fe-m'),ref=val('fe-ref').trim(),amt=Number(val('fe-amt'));
+  if(!mv||!ref||!amt){toast('Fill month, '+(finMode==='revenue'?'PO number':'cost head')+' and amount',1);return;}
+  const [month,year]=mv.split('|');
+  bucketArr(p,finScope,finMode).push({month,year:Number(year),ref,amt});
+  drawFin();
+}
+function delFin(i){const p=S.projects.find(x=>x.id===finPid);bucketArr(p,finScope,finMode).splice(i,1);drawFin();}
+function toastSaved(){toast('Financials saved — GP updated','ok');}
+
+/* promotion helper for newly created entries */
+function promote(o,isNew){
+  o.status='In Progress';
+  syncKind(o);
+  if(o.code&&o.code.startsWith('OPP-'))o.code='PRJ-'+String(S.nid.p++).padStart(3,'0');
+  if(isNew)S.projects.push(o);
+}
+/* Lifecycle sweep — runs each render.
+   1) Keep kind consistent with status (an entry below SoW approved is an Opportunity).
+   2) Archive opportunities whose start date passed >15 days ago without SoW approval. */
+function lifecycleSweep(){
+  S.projects.forEach(o=>{
+    if(o.status!=='Archived')syncKind(o);
+    if(shouldArchive(o))o.status='Archived';
+  });
+}
+
+/* ---------- RESOURCES ---------- */
+let selSkills=[];
+const SKILLS=['NFE','PM','FIN','SD','MM','PP','ABAP','HR ABAP','Basis','Sec','PI','HR','Concur','Coupa','SM','SMDL','IMDL','MDG','Testing','GRC','BI','BW','BODS','BO Admin','BO','Solman'];
+function roleColor(t){return {'SAP Delivery Lead':'#7c3aed','PMO':'#0891b2','Project Manager':'#2563eb','TDL':'#0d9488'}[t]||'#64748b';}
+let resTab='onboard';
+function setResTab(t){resTab=t;render();}
+function activeResources(){return S.resources.filter(r=>r.status!=='Deboarded');}
+function rRes(){
+  const canManage=can('manageResources'); // TDL only
+  const note=canManage
+    ?`<div style="background:#eff6ff;border-radius:6px;padding:9px 12px;font-size:11px;color:#1e40af;margin-bottom:12px;"><i class="ti ti-info-circle"></i> As a TDL you can onboard and deboard resources here. Deboarding is immediate and needs no further approval.</div>`
+    :`<div style="background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-size:11px;color:var(--muted);margin-bottom:12px;"><i class="ti ti-eye"></i> View only. Onboarding and deboarding of resources is handled by TDLs.</div>`;
+  // Non-TDL users see only the read-only resource list (no tabs, no actions).
+  if(!canManage){
+    document.getElementById('content').innerHTML=`${note}
+      <div class="card" style="padding:14px;overflow-x:auto;"><table>
+        <thead><tr>${['ID','Name','Type','Band','Tower','Area','Location','Rate/day','Skills','Status'].map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>${activeResources().map(r=>{const tc=roleColor(r.type);return `<tr>
+          <td style="font-family:monospace;color:#475569;">${esc(r.eid)}</td><td style="font-weight:500;">${esc(r.name)}</td>
+          <td><span class="pill" style="background:${tc}18;color:${tc};">${r.type}</span></td>
+          <td style="color:var(--muted);">${esc(r.band)}</td><td style="color:var(--muted);">${esc(r.tower)}</td>
+          <td style="color:var(--muted);">${esc(r.area)}</td><td style="color:var(--muted);">${esc(r.location)}</td>
+          <td class="mono" style="color:var(--muted);">${r.rate||'—'}</td><td style="color:var(--faint);font-size:11px;">${(r.skills||[]).join(', ')}</td>
+          <td><span class="pill" style="background:#f0fdf4;color:#16a34a;">Active</span></td>
+        </tr>`;}).join('')||'<tr><td colspan="10" class="empty">No resources yet.</td></tr>'}</tbody>
+      </table></div>`;
+    return;
+  }
+  const tabBtn=(id,label,ic)=>`<button onclick="setResTab('${id}')" style="flex:1;padding:9px;border:none;border-radius:6px;font-size:12px;font-weight:500;${resTab===id?'background:var(--navy2);color:#fff;':'background:none;color:var(--muted);'}"><i class="ti ti-${ic}"></i> ${label}</button>`;
+  const tabs=`<div style="display:flex;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:3px;margin-bottom:14px;max-width:420px;">${tabBtn('onboard','Onboard','user-plus')}${tabBtn('deboard','Deboard','user-minus')}</div>`;
+  let bodyHtml;
+  if(resTab==='deboard'){
+    bodyHtml=deboardBody();
+  }else{
+    bodyHtml=`<div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button class="b bp" onclick="resModal()"><i class="ti ti-plus"></i>Add Resource</button></div>
+      <div class="card" style="padding:14px;overflow-x:auto;"><table>
+        <thead><tr>${['ID','Name','Type','Band','Tower','Area','Location','Rate/day','Skills','Status'].map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>${activeResources().map(r=>{const tc=roleColor(r.type);return `<tr>
+          <td style="font-family:monospace;color:#475569;">${esc(r.eid)}</td><td style="font-weight:500;">${esc(r.name)}</td>
+          <td><span class="pill" style="background:${tc}18;color:${tc};">${r.type}</span></td>
+          <td style="color:var(--muted);">${esc(r.band)}</td><td style="color:var(--muted);">${esc(r.tower)}</td>
+          <td style="color:var(--muted);">${esc(r.area)}</td><td style="color:var(--muted);">${esc(r.location)}</td>
+          <td class="mono" style="color:var(--muted);">${r.rate||'—'}</td><td style="color:var(--faint);font-size:11px;">${(r.skills||[]).join(', ')}</td>
+          <td><span class="pill" style="background:#f0fdf4;color:#16a34a;">Active</span></td>
+        </tr>`;}).join('')||'<tr><td colspan="10" class="empty">No resources yet — use Add Resource to onboard.</td></tr>'}</tbody>
+      </table></div>`;
+  }
+  document.getElementById('content').innerHTML=`${note}${tabs}${bodyHtml}`;
+}
+function deboardBody(){
+  const options=activeResources().filter(r=>r.id!==me().id);
+  const sel=`<select id="db-res" onchange="deboardPick()"><option value="">Select a resource…</option>${options.map(r=>`<option value="${r.id}">${esc(r.name)} — ${r.type} (${esc(r.eid)})</option>`).join('')}</select>`;
+  return `<div class="card" style="padding:18px;max-width:560px;">
+    <div class="sec" style="margin-top:0;"><span class="dot"></span>Deboard a resource</div>
+    <div class="fld"><label>Select resource <span class="req">*</span></label>${sel}</div>
+    <div id="db-details"></div>
+  </div>`;
+}
+function deboardPick(){
+  const id=Number(val('db-res'));const wrap=document.getElementById('db-details');
+  if(!id){wrap.innerHTML='';return;}
+  const r=S.resources.find(x=>x.id===id);
+  wrap.innerHTML=`
+    <div style="background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:12px;">
+        <div><span style="color:var(--muted);">Employee ID:</span> <b>${esc(r.eid)}</b></div>
+        <div><span style="color:var(--muted);">Role:</span> <span class="pill" style="background:${roleColor(r.type)}18;color:${roleColor(r.type)};">${r.type}</span></div>
+        <div><span style="color:var(--muted);">IBM Email:</span> ${esc(r.ibmEmail||'—')}</div>
+        <div><span style="color:var(--muted);">PMI Email:</span> ${esc(r.pmiEmail||'—')}</div>
+        <div><span style="color:var(--muted);">Band:</span> ${esc(r.band||'—')}</div>
+        <div><span style="color:var(--muted);">Tower:</span> ${esc(r.tower||'—')}</div>
+        <div><span style="color:var(--muted);">Area:</span> ${esc(r.area||'—')}</div>
+        <div><span style="color:var(--muted);">Location:</span> ${esc(r.location||'—')}</div>
+        <div style="grid-column:1/-1;"><span style="color:var(--muted);">Skills:</span> ${(r.skills||[]).join(', ')||'—'}</div>
+      </div>
+    </div>
+    <div class="fld"><label>Deboarding date <span class="req">*</span></label><input id="db-date" type="date"></div>
+    <div class="fld"><label>Reason / notes</label><textarea id="db-reason" rows="2" placeholder="Optional"></textarea></div>
+    <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:9px 12px;font-size:11px;color:#9a3412;margin-bottom:12px;"><i class="ti ti-alert-triangle"></i> This deboards <b>${esc(r.name)}</b> immediately. Their access is revoked and they are removed from active lists. This cannot be undone.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;"><button class="b" onclick="setResTab('deboard')">Reset</button><button class="b br" onclick="doDeboard(${r.id})"><i class="ti ti-user-minus"></i> Deboard now</button></div>`;
+}
+function doDeboard(id){
+  const r=S.resources.find(x=>x.id===id);const date=val('db-date');const reason=val('db-reason').trim();
+  if(!date){toast('Pick a deboarding date',1);return;}
+  r.status='Deboarded';r.deboardDate=date;r.deboardReason=reason;r.deboardedBy=me().name;
+  if(r.ibmEmail&&S.creds[r.ibmEmail])delete S.creds[r.ibmEmail];
+  persist();render();toast(r.name+' deboarded','ok');
+}
+// Resource Allocation — read-only staffing view (visible to PMO and TDL, also Lead/PM).
+let allocPickId=null;
+const MD_PER_FTE=20; // 20 mandays = 1 FTE
+function fte(md){return (md/MD_PER_FTE);}
+function fmtFte(md){const f=fte(md);return (Math.round(f*100)/100).toFixed(2);}
+// Rolling window of the next N months starting from the current month.
+function nextMonths(n){
+  const out=[];const now=new Date();let y=now.getFullYear(),m=now.getMonth();
+  for(let i=0;i<n;i++){out.push({label:MONTHS[m],year:y});m++;if(m>11){m=0;y++;}}
+  return out;
+}
+function setAllocPick(id){allocPickId=Number(id)||null;render();}
+function rAlloc(){
+  const res=activeResources();
+  if(!allocPickId&&res.length)allocPickId=res[0].id;
+  const r=res.find(x=>x.id===allocPickId);
+  const picker=`<div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:14px;">
+    <div style="min-width:280px;"><label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Select resource</label>
+      <select onchange="setAllocPick(this.value)">${res.map(x=>`<option value="${x.id}" ${x.id===allocPickId?'selected':''}>${esc(x.name)} — ${x.type}${x.tower?' ('+esc(x.tower)+')':''}</option>`).join('')||'<option>No resources</option>'}</select></div>
+    <div style="font-size:11px;color:var(--muted);padding-bottom:8px;"><i class="ti ti-calculator"></i> ${MD_PER_FTE} mandays = 1 FTE · next 6 months</div>
+  </div>`;
+  const note=`<div style="background:#ecfeff;border-radius:6px;padding:9px 12px;font-size:11px;color:#155e75;margin-bottom:12px;"><i class="ti ti-eye"></i> Read-only, visible to all roles. Engagement is active when the project is live, forecasted when it is still an opportunity.</div>`;
+  if(!r){document.getElementById('content').innerHTML=note+'<div class="empty">No resources yet</div>';return;}
+  const win=nextMonths(6);
+  // legend + capacity note
+  const legend=`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:11px;color:var(--muted);">
+    <span><i class="ti ti-square-rounded-filled" style="color:#0d9488;font-size:10px;"></i> Active FTE</span>
+    <span><i class="ti ti-square-rounded-filled" style="color:#7c3aed;font-size:10px;"></i> Forecasted FTE</span>
+    <span style="margin-left:auto;">Capacity guide: 1.0 FTE = ${MD_PER_FTE} md · cap ${MAX_MD} md (${fmtFte(MAX_MD)} FTE)</span>
+  </div>`;
+  const head=`<div class="card" style="padding:14px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+    <div><div style="font-size:15px;font-weight:600;">${esc(r.name)} <span class="pill" style="background:${roleColor(r.type)}18;color:${roleColor(r.type)};margin-left:4px;">${r.type}</span></div>
+      <div style="font-size:11px;color:var(--faint);margin-top:2px;">${esc(r.tower||'—')} · ${esc(r.location||'—')} · ${(r.skills||[]).join(', ')||'no skills listed'}</div></div>
+    <div style="text-align:right;"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;">6-month load</div>
+      <div style="font-size:18px;font-weight:700;color:var(--navy2);">${fmtFte(win.reduce((s,w)=>s+bookedMandays(r.id,w.label,w.year),0))} FTE</div></div>
+  </div>`;
+  const rowFor=(w)=>{
+    const act=activeMandays(r.id,w.label,w.year);
+    const fc=forecastMandays(r.id,w.label,w.year);
+    const total=act+fc;
+    const over=total>MAX_MD;
+    const items=S.alloc.filter(a=>a.rid===r.id&&a.month===w.label&&a.year===w.year);
+    // FTE bar: scale so cap (30md=1.5FTE) maps near full width; use 2 FTE as the rail max for headroom
+    const RAIL=2.0; // FTE rail
+    const aW=Math.min(100,fte(act)/RAIL*100), fW=Math.min(Math.max(0,100-aW),fte(fc)/RAIL*100);
+    const lines=items.length?items.map(a=>{const p=allocProject(a);const isA=allocIsActive(a);const col=isA?'#0d9488':'#7c3aed';return `<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px solid var(--surf);">
+        <span><span class="pill" style="background:${col}18;color:${col};margin-right:6px;">${isA?'Active':'Forecast'}</span>${esc(p?p.name:'—')} <span style="font-family:monospace;color:var(--faint);">${p?p.code:''}</span></span>
+        <span style="color:var(--muted);">${a.mandays} md · <b style="color:var(--ink);">${fmtFte(a.mandays)} FTE</b></span></div>`;}).join('')
+      :`<div style="font-size:11px;color:var(--faint);padding:4px 0;">Available — no engagement this month</div>`;
+    return `<div class="card" style="padding:12px 14px;margin-bottom:10px;${over?'border-color:#fecaca;':''}">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+        <div style="font-size:13px;font-weight:600;">${w.label} ${w.year}</div>
+        <div style="font-size:12px;${over?'color:var(--red);font-weight:600;':'color:var(--ink);'}">
+          <span style="color:#0d9488;">${fmtFte(act)} FTE active</span> · <span style="color:#7c3aed;">${fmtFte(fc)} FTE forecast</span>
+          <span style="color:var(--faint);font-weight:400;margin-left:6px;">(${total} md total)</span>${over?' <i class="ti ti-alert-triangle"></i> over cap':''}</div>
+      </div>
+      <div style="height:10px;background:var(--surf);border-radius:5px;overflow:hidden;display:flex;margin-bottom:8px;position:relative;">
+        <div style="width:${aW}%;background:${over?'var(--red)':'#0d9488'};"></div>
+        <div style="width:${fW}%;background:#7c3aed;opacity:.55;"></div>
+        <div style="position:absolute;left:${Math.min(100,fte(MAX_MD)/2*100)}%;top:0;bottom:0;width:1px;background:#94a3b8;" title="cap ${MAX_MD} md"></div>
+      </div>
+      ${lines}
+    </div>`;
+  };
+  document.getElementById('content').innerHTML=note+picker+head+legend+win.map(rowFor).join('');
+}
+function rSettings(){
+  const m=me();const cred=S.creds[m.ibmEmail]||{};
+  document.getElementById('content').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;">
+      <div class="card" style="padding:18px;">
+        <div class="sec" style="margin-top:0;"><span class="dot"></span>Account</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.9;">
+          <div><b style="color:var(--ink);">${esc(m.name)}</b></div>
+          <div><i class="ti ti-login" style="font-size:11px;"></i> Login: <b style="color:var(--ink);">${esc(m.ibmEmail||"—")}</b></div><div style="color:var(--faint);">PMI: ${esc(m.pmiEmail||"—")}</div>
+          <div>Role: <span class="pill" style="background:${roleColor(m.type)}18;color:${roleColor(m.type)};">${m.type}</span></div>
+          <div>Employee ID: <span style="font-family:monospace;">${esc(m.eid||'—')}</span></div>
+          <div>Tower: ${esc(m.tower||'—')} · ${esc(m.location||'—')}</div>
+        </div>
+        ${cred.mustChange?'<div style="margin-top:10px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:8px 10px;font-size:11px;color:#92400e;"><i class="ti ti-alert-triangle"></i> You are still using the default password. Change it below.</div>':''}
+      </div>
+      <div class="card" style="padding:18px;">
+        <div class="sec" style="margin-top:0;"><span class="dot"></span>Change password</div>
+        <div class="fld"><label>Current password</label><input id="cp-old" type="password" placeholder="Current password"></div>
+        <div class="fld"><label>New password</label><input id="cp-new" type="password" placeholder="New password"></div>
+        <div class="fld"><label>Confirm new password</label><input id="cp-conf" type="password" placeholder="Re-enter new password"></div>
+        <button class="b bp" onclick="changePw()"><i class="ti ti-key"></i> Update password</button>
+      </div>
+    </div>
+    ${HAS_LS?'':'<div style="margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:9px 12px;font-size:11px;color:#92400e;max-width:760px;"><i class="ti ti-info-circle"></i> This preview can’t persist data. In the downloadable app, accounts and passwords are saved and survive reload.</div>'}`;
+}
+function changePw(){
+  const m=me();const cred=S.creds[m.ibmEmail];
+  const oldp=document.getElementById('cp-old').value||'',np=document.getElementById('cp-new').value||'',cf=document.getElementById('cp-conf').value||'';
+  if(cred.pw!==oldp){toast('Current password is incorrect',1);return;}
+  if(np.length<6){toast('New password must be at least 6 characters',1);return;}
+  if(np!==cf){toast('New passwords do not match',1);return;}
+  cred.pw=np;cred.mustChange=false;persist();render();toast('Password updated','ok');
+}
+function resModal(){
+  selSkills=[];
+  document.getElementById('modal-root').innerHTML=`<div class="ovl" onclick="if(event.target===this)closeM()"><div class="modal" style="max-width:460px;">
+    <div style="background:var(--navy);padding:14px 18px;color:#fff;font-size:15px;font-weight:500;">Add Employee</div>
+    <div style="padding:18px;max-height:64vh;overflow:auto;">
+      <div class="fld"><label>Employee ID <span class="req">*</span></label><input id="e-eid"></div>
+      <div class="fld"><label>Full Name <span class="req">*</span></label><input id="e-name" placeholder="e.g. Rahul Sharma"></div>
+      <div class="r2"><div class="fld"><label>IBM Email <span class="req">*</span> <span style="color:var(--faint);font-weight:400;">(login)</span></label><input id="e-ibm" placeholder="user@ibm.com"></div><div class="fld"><label>PMI Email</label><input id="e-pmi" placeholder="user@pmi.com"></div></div>
+      <div class="sec"><span class="dot"></span>Role & Classification</div>
+      <div class="fld"><label>Resource Type <span class="req">*</span></label><select id="e-type">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+      <div class="r2"><div class="fld"><label>Band</label><select id="e-band">${['Band 6','Band 7','Band 8','Band 9','Band 10'].map(b=>`<option>${b}</option>`).join('')}</select></div><div class="fld"><label>S-Profile</label><input id="e-sp" placeholder="P1/P2/P3"></div></div>
+      <div class="r2"><div class="fld"><label>Tower</label><select id="e-tower">${TOWERS.map(t=>`<option>${t}</option>`).join('')}</select></div><div class="fld"><label>Area</label><select id="e-area">${['North','South','East','West','Central'].map(a=>`<option>${a}</option>`).join('')}</select></div></div>
+      <div class="r2"><div class="fld"><label>Location</label><input id="e-loc"></div><div class="fld"><label>Rate/day</label><input id="e-rate" type="number" placeholder="0"></div></div>
+      <div class="sec"><span class="dot"></span>Skills</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">${SKILLS.map(s=>`<span onclick="tglSk(this)" data-s="${s}" style="font-size:11px;padding:4px 10px;border:1px solid var(--line);border-radius:14px;cursor:pointer;color:var(--muted);">${s}</span>`).join('')}</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;"><button class="b" onclick="closeM()">Cancel</button><button class="b bp" onclick="saveRes()">Add Employee</button></div>
+    </div>
+  </div></div>`;
+}
+function tglSk(el){const s=el.dataset.s;if(selSkills.includes(s)){selSkills=selSkills.filter(x=>x!==s);el.style.background='';el.style.color='var(--muted)';el.style.borderColor='var(--line)';}else{selSkills.push(s);el.style.background='#eff6ff';el.style.color='var(--navy2)';el.style.borderColor='var(--blue)';}}
+function saveRes(){const g=id=>document.getElementById(id).value.trim();if(!g('e-eid')||!g('e-name')||!g('e-ibm')){toast('Fill required fields (IBM email is the login)',1);return;}if(activeResources().some(r=>r.eid===g('e-eid'))){toast('An active resource with this Employee ID exists',1);return;}if(g('e-ibm')&&activeResources().some(r=>r.ibmEmail&&r.ibmEmail.toLowerCase()===g('e-ibm').toLowerCase())){toast('An active resource with this IBM email exists',1);return;}const rec={id:S.nid.r++,eid:g('e-eid'),name:g('e-name'),pmiEmail:g('e-pmi'),ibmEmail:g('e-ibm'),type:g('e-type'),band:g('e-band'),sprofile:g('e-sp'),tower:g('e-tower'),area:g('e-area'),location:g('e-loc'),rate:Number(g('e-rate'))||0,skills:[...selSkills],status:'Active'};S.resources.push(rec);if(rec.ibmEmail)S.creds[rec.ibmEmail]={pw:DEFAULT_PW,mustChange:true};persist();closeM();render();toast('Employee onboarded — default password set','ok');}
+
+/* ---------- APPROVALS ---------- */
+function rAppr(){
+  const pend=S.approvals.filter(a=>a.status==='pending'),hist=S.approvals.filter(a=>a.status!=='pending');
+  const aName=S.resources.find(r=>r.id===approverId())?.name;
+  const sp=a=>({pending:['var(--amberbg)','var(--amber)','Pending'],approved:['var(--greenbg)','var(--green)','Approved'],rejected:['var(--redbg)','var(--red)','Rejected']}[a.status]);
+  const card=(a,showActions)=>{
+    const s=sp(a);
+    const bodyInner=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:7px;"><div><div style="font-size:12px;font-weight:500;">${esc(a.code)} · ${esc(a.pname)}</div><div style="font-size:10px;color:var(--muted);">by ${esc(a.by)} · ${esc(a.date)}</div></div><span class="pill" style="background:${s[0]};color:${s[1]};">${s[2]}</span></div>
+        <div style="background:var(--surf);border-radius:6px;padding:8px 10px;margin-bottom:7px;">${Object.entries(a.changes||{}).map(([f,c])=>`<div class="diff"><span style="min-width:70px;color:var(--muted);">${FL[f]||f}</span><span class="old">${esc(c.from)}</span><i class="ti ti-arrow-right" style="color:var(--faint);"></i><span class="new">${esc(c.to)}</span></div>`).join('')}</div>
+        <div style="font-size:11px;color:var(--muted);"><b>Reason:</b> ${esc(a.reason)}</div>`;
+    const act=isApprover();
+    return `<div class="card" style="padding:12px 14px;">${bodyInner}
+      ${a.decBy?`<div style="font-size:11px;color:var(--muted);margin-top:3px;"><b>${a.status==='approved'?'Approved':'Rejected'} by:</b> ${esc(a.decBy)}</div>`:''}
+      ${showActions&&act?`<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;"><button class="b br bs" onclick="decide(${a.id},'rejected')"><i class="ti ti-x"></i>Reject</button><button class="b bg bs" onclick="decide(${a.id},'approved')"><i class="ti ti-check"></i>Approve & Apply</button></div>`:''}
+      ${showActions&&!act?`<div style="font-size:11px;color:var(--faint);margin-top:7px;text-align:right;"><i class="ti ti-clock"></i> Awaiting ${esc(aName)}</div>`:''}
+    </div>`;
+  };
+  document.getElementById('content').innerHTML=`
+    <div style="background:var(--surf);border-radius:6px;padding:9px 12px;font-size:11px;color:var(--muted);margin-bottom:10px;"><i class="ti ti-user-check"></i> Project approver: <b>${esc(aName)}</b>${S.delegateId?' (delegated)':''}</div>
+    <div class="sec" style="margin-top:0;"><span class="dot" style="background:var(--amber);"></span>Pending (${pend.length})</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">${pend.map(a=>card(a,1)).join('')||'<div class="empty">No pending requests</div>'}</div>
+    <div class="sec"><span class="dot" style="background:var(--faint);"></span>History (${hist.length})</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">${hist.slice().reverse().map(a=>card(a,0)).join('')||'<div class="empty">No decisions yet</div>'}</div>`;
+}
+function decide(id,dec){
+  const a=S.approvals.find(x=>x.id===id);if(!a)return;
+  if(!isApprover()){toast('You are not the current approver',1);return;}
+  a.status=dec;a.decBy=me().name;
+  if(dec==='approved'){const p=S.projects.find(x=>x.id===a.pid);Object.entries(a.changes).forEach(([f,c])=>{let v=c.to;if(f==='contract_value')v=Number(v);p[f]=v;});syncKind(p);toast('Approved — applied to '+a.code,'ok');}else toast('Rejected',1);
+  persist();render();
+}
+
+/* ---------- DELEGATE ---------- */
+function rDel(){
+  const cur=S.resources.find(r=>r.id===approverId());const lead=S.resources.find(r=>r.type==='SAP Delivery Lead');
+  const opts=S.resources.filter(r=>r.id!==lead.id);
+  document.getElementById('content').innerHTML=`<div class="card" style="padding:18px;max-width:460px;">
+    <div style="font-size:14px;font-weight:500;margin-bottom:4px;">Workflow Delegation</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Delegate approval authority to another resource. Requests route to them until revoked.</p>
+    <div style="background:var(--surf);border-radius:8px;padding:12px;margin-bottom:14px;"><div style="font-size:11px;color:var(--muted);">Current approver</div><div style="font-size:13px;font-weight:500;margin-top:2px;">${esc(cur.name)} <span style="font-size:11px;color:var(--faint);">(${cur.type})</span>${S.delegateId?' <span class="pill" style="background:var(--amberbg);color:var(--amber);">delegated</span>':''}</div></div>
+    <label>Delegate approval to</label>
+    <select id="del-sel">${opts.map(r=>`<option value="${r.id}" ${r.id===S.delegateId?'selected':''}>${esc(r.name)} — ${r.type}</option>`).join('')}</select>
+    <div style="display:flex;gap:8px;margin-top:14px;"><button class="b bp" onclick="setDelegate()"><i class="ti ti-user-share"></i>Delegate</button>${S.delegateId?`<button class="b" onclick="revokeDel()"><i class="ti ti-rotate"></i>Revoke</button>`:''}</div>
+  </div>`;
+}
+function setDelegate(id){
+  const v=(id!=null)?Number(id):Number(document.getElementById('del-sel').value);
+  if(!v){toast('Pick a resource to delegate to',1);return;}
+  const r=S.resources.find(x=>x.id===v);
+  if(!r){toast('Resource not found',1);return;}
+  S.delegateId=v;persist();render();toast('Approval delegated to '+r.name,'ok');
+}
+function revokeDel(){S.delegateId=null;persist();render();toast('Delegation revoked');}
+
+function closeM(){document.getElementById('modal-root').innerHTML='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM();});
+seedCreds();const resumed=restore();seedCreds();if(resumed){enterApp();}else{authTab(S.resources.length?'signin':'signup');renderAuth();}
+</script>
+</body>
+</html>
